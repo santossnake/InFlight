@@ -516,7 +516,7 @@ function App() {
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false)
   
   // Endurance Calculator State
-  const [enduranceTab, setEnduranceTab] = useState<'ogs42' | 'ar5'>((localStorage.getItem('enduranceTab') as 'ogs42' | 'ar5') || 'ogs42')
+  const [enduranceTab, setEnduranceTab] = useState<'ogs42' | 'ar5'>('ogs42')
   const [fuelInit, setFuelInit] = useState<string>(localStorage.getItem('fuelInit') || '16')
   const [fuelCurrent, setFuelCurrent] = useState<string>(localStorage.getItem('fuelCurrent') || '16')
   const [gs, setGs] = useState<string>(localStorage.getItem('gs') || '50')
@@ -1203,6 +1203,8 @@ function App() {
       return (
         <div style={{ backgroundColor: 'var(--card-bg)', padding: '20px', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
           {/* TAB BAR FOR AIRCRAFT MODEL */}
+          {/* TAB BAR FOR AIRCRAFT MODEL (Deactivated - ogs42 forced) */}
+          {/*
           <div style={{ display: 'flex', gap: '10px', marginBottom: '20px', borderBottom: '1px solid var(--border-color)', paddingBottom: '10px' }}>
             <button 
               onClick={() => {
@@ -1241,6 +1243,7 @@ function App() {
               AR5 (80L, 8.0L Res)
             </button>
           </div>
+          */}
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px', marginBottom: '20px' }}>
             <div>
@@ -1473,7 +1476,7 @@ function App() {
           <button onClick={() => setIsSidebarVisible(!isSidebarVisible)} style={{ background: 'none', border: 'none', color: 'white', fontSize: '1.8em', cursor: 'pointer' }}>☰</button>
           <div style={{ lineHeight: 1.2 }}>
             <div style={{ fontWeight: 'bold', fontSize: '1.1em', letterSpacing: '1px' }}>ESQ991 INFLIGHT GUIDE</div>
-            <div style={{ fontSize: '0.7em', opacity: 0.7 }}>Last Update: 25 Junho 2026</div>
+            <div style={{ fontSize: '0.7em', opacity: 0.7 }}>Last Update: 4 Julho 2026</div>
           </div>
         </div>
 
