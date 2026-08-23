@@ -512,6 +512,9 @@ function App() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
     return localStorage.getItem('isAuthenticated') === 'true';
   });
+  const [userRole, setUserRole] = useState<'e991' | 'SAN'>(() => {
+    return (localStorage.getItem('userRole') as 'e991' | 'SAN') || 'e991';
+  });
   const [activeSectionId, setActiveSectionId] = useState<string>('NORMAL_PROCEDURES')
   const [isSidebarVisible, setIsSidebarVisible] = useState<boolean>(window.innerWidth > 1024)
   const [isMobile, setIsMobile] = useState<boolean>(window.innerWidth <= 768)
@@ -870,7 +873,8 @@ function App() {
     }
   }, [isGeneratingPdf]);
 
-  const activeSection = guideData.find(s => s.id === activeSectionId) || guideData[0]
+  const currentGuideData = guideData.filter(s => s.id !== 'AR5_NOC' || userRole === 'SAN');
+  const activeSection = currentGuideData.find(s => s.id === activeSectionId) || currentGuideData[0]
 
   const handleSectionChange = (id: string) => {
     setActiveSectionId(id)
@@ -1206,48 +1210,47 @@ function App() {
 
       return (
         <div style={{ backgroundColor: 'var(--card-bg)', padding: '20px', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
-          {/* TAB BAR FOR AIRCRAFT MODEL */}
-          {/* TAB BAR FOR AIRCRAFT MODEL (Deactivated - ogs42 forced) */}
-          {/*
-          <div style={{ display: 'flex', gap: '10px', marginBottom: '20px', borderBottom: '1px solid var(--border-color)', paddingBottom: '10px' }}>
-            <button 
-              onClick={() => {
-                setEnduranceTab('ogs42');
-                localStorage.setItem('enduranceTab', 'ogs42');
-                if (fuelInit === '80' || fuelInit === '80.0' || fuelInit === '80L') {
-                  setFuelInit('16');
-                  setFuelCurrent('16');
-                }
-              }}
-              style={{
-                flex: 1, padding: '8px', borderRadius: '4px', border: 'none',
-                backgroundColor: enduranceTab === 'ogs42' ? 'var(--primary-color)' : 'rgba(0,0,0,0.05)',
-                color: enduranceTab === 'ogs42' ? 'white' : 'inherit',
-                fontWeight: 'bold', cursor: 'pointer'
-              }}
-            >
-              OGS42 (16L, 2.5L Res)
-            </button>
-            <button 
-              onClick={() => {
-                setEnduranceTab('ar5');
-                localStorage.setItem('enduranceTab', 'ar5');
-                if (fuelInit === '16' || fuelInit === '16.0') {
-                  setFuelInit('80');
-                  setFuelCurrent('80');
-                }
-              }}
-              style={{
-                flex: 1, padding: '8px', borderRadius: '4px', border: 'none',
-                backgroundColor: enduranceTab === 'ar5' ? 'var(--primary-color)' : 'rgba(0,0,0,0.05)',
-                color: enduranceTab === 'ar5' ? 'white' : 'inherit',
-                fontWeight: 'bold', cursor: 'pointer'
-              }}
-            >
-              AR5 (80L, 8.0L Res)
-            </button>
-          </div>
-          */}
+          {/* TAB BAR FOR AIRCRAFT MODEL (Active for SAN user) */}
+          {userRole === 'SAN' && (
+            <div style={{ display: 'flex', gap: '10px', marginBottom: '20px', borderBottom: '1px solid var(--border-color)', paddingBottom: '10px' }}>
+              <button 
+                onClick={() => {
+                  setEnduranceTab('ogs42');
+                  localStorage.setItem('enduranceTab', 'ogs42');
+                  if (fuelInit === '80' || fuelInit === '80.0' || fuelInit === '80L') {
+                    setFuelInit('16');
+                    setFuelCurrent('16');
+                  }
+                }}
+                style={{
+                  flex: 1, padding: '8px', borderRadius: '4px', border: 'none',
+                  backgroundColor: enduranceTab === 'ogs42' ? 'var(--primary-color)' : 'rgba(0,0,0,0.05)',
+                  color: enduranceTab === 'ogs42' ? 'white' : 'inherit',
+                  fontWeight: 'bold', cursor: 'pointer'
+                }}
+              >
+                OGS42 (16L, 2.5L Res)
+              </button>
+              <button 
+                onClick={() => {
+                  setEnduranceTab('ar5');
+                  localStorage.setItem('enduranceTab', 'ar5');
+                  if (fuelInit === '16' || fuelInit === '16.0') {
+                    setFuelInit('80');
+                    setFuelCurrent('80');
+                  }
+                }}
+                style={{
+                  flex: 1, padding: '8px', borderRadius: '4px', border: 'none',
+                  backgroundColor: enduranceTab === 'ar5' ? 'var(--primary-color)' : 'rgba(0,0,0,0.05)',
+                  color: enduranceTab === 'ar5' ? 'white' : 'inherit',
+                  fontWeight: 'bold', cursor: 'pointer'
+                }}
+              >
+                AR5 (80L, 8.0L Res)
+              </button>
+            </div>
+          )}
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px', marginBottom: '20px' }}>
             <div>
@@ -1471,9 +1474,11 @@ function App() {
   if (!isAuthenticated) {
     return (
       <LoginScreen 
-        onLogin={() => {
+        onLogin={(role) => {
           setIsAuthenticated(true);
+          setUserRole(role);
           localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('userRole', role);
         }} 
         darkMode={darkMode} 
       />
@@ -1491,7 +1496,14 @@ function App() {
         <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
           <button onClick={() => setIsSidebarVisible(!isSidebarVisible)} style={{ background: 'none', border: 'none', color: 'white', fontSize: '1.8em', cursor: 'pointer' }}>☰</button>
           <div style={{ lineHeight: 1.2 }}>
-            <div style={{ fontWeight: 'bold', fontSize: '1.1em', letterSpacing: '1px' }}>ESQ991 INFLIGHT GUIDE</div>
+            <div style={{ fontWeight: 'bold', fontSize: '1.1em', letterSpacing: '1px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              ESQ991 INFLIGHT GUIDE
+              {userRole === 'SAN' && (
+                <span style={{ fontSize: '0.65em', backgroundColor: '#1a237e', color: '#9fa8da', border: '1px solid #3f51b5', padding: '2px 6px', borderRadius: '4px', fontWeight: 'bold', letterSpacing: '0.5px' }}>
+                  AR5 FULL ACCESS
+                </span>
+              )}
+            </div>
             <div style={{ fontSize: '0.7em', opacity: 0.7 }}>Last Update: 4 Julho 2026</div>
           </div>
         </div>
@@ -1510,7 +1522,9 @@ function App() {
           <button 
             onClick={() => {
               setIsAuthenticated(false);
+              setUserRole('e991');
               localStorage.setItem('isAuthenticated', 'false');
+              localStorage.setItem('userRole', 'e991');
             }}
             title="Sair / Terminar Sessão"
             style={{ background: 'rgba(211, 47, 47, 0.2)', border: '1px solid #d32f2f', color: '#ff6b6b', borderRadius: '4px', padding: '5px 10px', fontSize: '0.8em', cursor: 'pointer', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '5px' }}
@@ -1562,7 +1576,7 @@ function App() {
         backgroundColor: 'var(--sidebar-bg)', display: 'flex', gap: '5px', overflowX: 'auto', 
         padding: '5px 10px', borderBottom: '1px solid var(--border-color)', flexShrink: 0
       }}>
-        {guideData.map(section => {
+        {currentGuideData.map(section => {
           let sectionColor = '#003366';
           let activeBg = 'var(--highlight-color)';
           let textColor = 'white';

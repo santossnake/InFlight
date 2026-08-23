@@ -1958,7 +1958,6 @@ Respostas/Ações Comuns:
     ]
   },
 
-  /*
   {
     id: 'AR5_NOC',
     label: 'AR5 NOC',
@@ -2179,7 +2178,6 @@ Respostas/Ações Comuns:
       }
     ]
   },
-  */
 
   {
     id: 'BAROMETRIC_CALC',

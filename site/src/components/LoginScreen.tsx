@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 
 interface LoginScreenProps {
-  onLogin: () => void;
+  onLogin: (userRole: 'e991' | 'SAN') => void;
   darkMode?: boolean;
 }
 
@@ -12,9 +12,14 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, darkMode }) =
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (username.trim() === 'e991' && password.trim() === 'e991') {
+    const u = username.trim();
+    const p = password.trim();
+    if (u === 'e991' && p === 'e991') {
       setError('');
-      onLogin();
+      onLogin('e991');
+    } else if (u === 'SAN' && p === 'SAN') {
+      setError('');
+      onLogin('SAN');
     } else {
       setError('Utilizador ou palavra-passe incorretos.');
     }
