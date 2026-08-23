@@ -1504,7 +1504,7 @@ function App() {
                 </span>
               )}
             </div>
-            <div style={{ fontSize: '0.7em', opacity: 0.7 }}>Last Update: 4 Julho 2026</div>
+            <div style={{ fontSize: '0.7em', opacity: 0.7 }}>Last Update: 23 Agosto 2026</div>
           </div>
         </div>
 
