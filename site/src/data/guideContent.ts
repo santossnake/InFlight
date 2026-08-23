@@ -658,12 +658,13 @@ export const guideData: GuideSection[] = [
           '2. ENGINE PARAMETERS ................. MONITOR',
           '3. ALT GUIDED ........................ AS REQUIRED',
           '4. FLY HOME .......................... AS REQUIRED',
-          '5. PMU ............................... MONITOR',
-          '6. IFF (ADSB) ........................ CONFIRM',
-          '7. PS3 CHECKLIST ..................... AS REQUIRED (OS)',
-          '8. STREAMING CHECKLIST ............... AS REQUIRED (OS)',
-          '9. EXTERNAL SET UP ................... AS REQUIRED',
-          '10. COMMS ............................ AS REQUIRED'
+          '5. TIMEOUT ........................... AS REQUIRED',
+          '6. PMU ............................... MONITOR',
+          '7. IFF (ADSB) ........................ CONFIRM',
+          '8. PS3 CHECKLIST ..................... AS REQUIRED (OS)',
+          '9. STREAMING CHECKLIST ............... AS REQUIRED (OS)',
+          '10. EXTERNAL SET UP .................. AS REQUIRED',
+          '11. COMMS ............................ AS REQUIRED'
         ] 
       },
       { 
