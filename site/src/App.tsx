@@ -3,6 +3,7 @@ import { guideData, GuideItem } from './data/guideContent'
 import MissionFolder from './components/MissionFolder'
 import { BarometricCalculator } from './components/BarometricCalculator'
 import { FlightHourlyChecks } from './components/FlightHourlyChecks'
+import { LoginScreen } from './components/LoginScreen'
 import html2pdf from 'html2pdf.js'
 import './index.css'
 
@@ -508,6 +509,9 @@ const TableRenderer = ({ tableData, keyPrefix }: { tableData: any, keyPrefix?: a
 );
 
 function App() {
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+    return localStorage.getItem('isAuthenticated') === 'true';
+  });
   const [activeSectionId, setActiveSectionId] = useState<string>('NORMAL_PROCEDURES')
   const [isSidebarVisible, setIsSidebarVisible] = useState<boolean>(window.innerWidth > 1024)
   const [isMobile, setIsMobile] = useState<boolean>(window.innerWidth <= 768)
@@ -1464,6 +1468,18 @@ function App() {
   const engOnTotal = getDiffTime(missionLogs['eng-on'] || '', missionLogs['eng-off']);
   const flightTotal = getDiffTime(missionLogs['atd'] || '', missionLogs['ata']);
 
+  if (!isAuthenticated) {
+    return (
+      <LoginScreen 
+        onLogin={() => {
+          setIsAuthenticated(true);
+          localStorage.setItem('isAuthenticated', 'true');
+        }} 
+        darkMode={darkMode} 
+      />
+    );
+  }
+
   return (
     <div className="app-wrapper">
       {/* HEADER SUPERIOR */}
@@ -1480,7 +1496,7 @@ function App() {
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: '30px', alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
           <div style={{ textAlign: 'right', fontFamily: 'monospace', display: 'flex', gap: '25px', fontWeight: 'bold' }}>
             <div style={{ fontSize: '1.1em' }}>LCL: {currentTime.toLocaleTimeString('pt-PT')}</div>
             <div style={{ fontSize: '1.1em', color: 'var(--highlight-color)' }}>ZULU: {currentTime.toISOString().substr(11, 8)}</div>
@@ -1490,6 +1506,16 @@ function App() {
             style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid white', color: 'white', borderRadius: '50%', width: '35px', height: '30px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
           >
             {darkMode ? '☀️' : '🌙'}
+          </button>
+          <button 
+            onClick={() => {
+              setIsAuthenticated(false);
+              localStorage.setItem('isAuthenticated', 'false');
+            }}
+            title="Sair / Terminar Sessão"
+            style={{ background: 'rgba(211, 47, 47, 0.2)', border: '1px solid #d32f2f', color: '#ff6b6b', borderRadius: '4px', padding: '5px 10px', fontSize: '0.8em', cursor: 'pointer', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '5px' }}
+          >
+            SAIR 🚪
           </button>
         </div>
       </header>
