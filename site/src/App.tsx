@@ -1526,10 +1526,24 @@ function App() {
               localStorage.setItem('isAuthenticated', 'false');
               localStorage.setItem('userRole', 'e991');
             }}
-            title="Sair / Terminar Sessão"
-            style={{ background: 'rgba(211, 47, 47, 0.2)', border: '1px solid #d32f2f', color: '#ff6b6b', borderRadius: '4px', padding: '5px 10px', fontSize: '0.8em', cursor: 'pointer', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '5px' }}
+            title="Terminar Sessão / Logout"
+            style={{ 
+              backgroundColor: '#d32f2f', 
+              color: '#ffffff', 
+              border: 'none', 
+              borderRadius: '6px', 
+              padding: '6px 14px', 
+              fontSize: '0.85em', 
+              cursor: 'pointer', 
+              fontWeight: 'bold', 
+              display: 'flex', 
+              alignItems: 'center', 
+              gap: '6px',
+              boxShadow: '0 2px 5px rgba(0,0,0,0.3)',
+              letterSpacing: '0.5px'
+            }}
           >
-            SAIR 🚪
+            <span>🚪</span> LOGOUT ({userRole})
           </button>
         </div>
       </header>
@@ -1638,6 +1652,33 @@ function App() {
                   </button>
                 );
               })}
+              <div style={{ marginTop: '20px', borderTop: '1px solid var(--border-color)', paddingTop: '15px' }}>
+                <button
+                  onClick={() => {
+                    setIsAuthenticated(false);
+                    setUserRole('e991');
+                    localStorage.setItem('isAuthenticated', 'false');
+                    localStorage.setItem('userRole', 'e991');
+                  }}
+                  style={{
+                    width: '100%',
+                    padding: '10px',
+                    backgroundColor: '#d32f2f',
+                    color: '#ffffff',
+                    border: 'none',
+                    borderRadius: '6px',
+                    fontWeight: 'bold',
+                    fontSize: '0.85em',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '8px'
+                  }}
+                >
+                  🚪 LOGOUT ({userRole})
+                </button>
+              </div>
             </div>
           )}
         </aside>
