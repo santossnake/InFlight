@@ -1005,6 +1005,8 @@ function App() {
     if (activeSectionId === 'MISSION_FOLDER') {
       if (window.confirm('Resetar todos os dados do Mission Folder?')) {
         localStorage.removeItem('mf_orm_selections');
+        localStorage.removeItem('mf_orm_selections_v2');
+        localStorage.removeItem('mf_special_factors');
         localStorage.removeItem('mf_its_input');
         localStorage.removeItem('mf_xwind_input');
         localStorage.removeItem('mf_general');
@@ -1062,6 +1064,8 @@ function App() {
       setEngineOnManual('');
       setFuelLogs([]);
       localStorage.removeItem('mf_orm_selections');
+      localStorage.removeItem('mf_orm_selections_v2');
+      localStorage.removeItem('mf_special_factors');
       localStorage.removeItem('mf_its_input');
       localStorage.removeItem('mf_xwind_input');
       localStorage.removeItem('mf_general');
@@ -1504,7 +1508,7 @@ function App() {
                 </span>
               )}
             </div>
-            <div style={{ fontSize: '0.7em', opacity: 0.7 }}>Last Update: 23 Agosto 2026</div>
+            <div style={{ fontSize: '0.7em', opacity: 0.7 }}>Last Update: 02 Novembro 2026</div>
           </div>
         </div>
 

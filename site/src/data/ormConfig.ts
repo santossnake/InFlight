@@ -1,243 +1,211 @@
-export interface OrmItem {
+export type OrmRiskTier = 'low' | 'med' | 'high' | 'extreme';
+
+export interface OrmRowConfig {
   id: string;
   label: string;
-  score: number;
+  low?: number;
+  med?: number;
+  high?: number;
+  extreme?: boolean; // TGEN CA
+  autoCalculated?: boolean;
 }
 
-export interface OrmGroup {
+export interface OrmCategoryConfig {
   id: string;
   title: string;
-  color: string;
-  items: {
-    id: string;
-    label: string;
-    type: 'checkbox' | 'radio' | 'pax-multiplier' | 'select';
-    options?: OrmItem[];
-    score?: number; // For simple checkboxes
-  }[];
+  rows: OrmRowConfig[];
 }
 
-export const ormConfig: OrmGroup[] = [
+export interface SpecialFactorConfig {
+  id: string;
+  label: string;
+  coa?: string;
+  doa?: string;
+  tgen?: string;
+}
+
+// Mission Folder OP261001 - 12 de outubro de 2026 ORM Matrix
+export const ormMatrixCategories: OrmCategoryConfig[] = [
   {
-    id: 'operational',
-    title: 'Operational',
-    color: '#d32f2f', // Red
-    items: [
+    id: 'environmental',
+    title: 'Environmental Factors',
+    rows: [
       {
-        id: 'type',
-        label: 'Type of Flight',
-        type: 'radio',
-        options: [
-          { id: 'isr', label: 'ISR', score: 4 },
-          { id: 'trq_i', label: 'TRQ/I', score: 3 },
-          { id: 'mnt_accept', label: 'MNT/Accept.', score: 6 },
-          { id: 'tru', label: 'TRU', score: 2 }
-        ]
+        id: 'xwind',
+        label: 'Xwind: ≥ 5kts / ≥ 7kts / ≥ 9 kts / ≥ aircraft limits',
+        low: 3,
+        med: 4,
+        high: 5,
+        extreme: true
       },
       {
-        id: 'strg',
-        label: 'Strg (Surge/Strategy)',
-        type: 'checkbox',
-        score: 3
+        id: 'iat',
+        label: 'IAT: ≤ 10º or ≥ 35º / ≤ or ≥ aircraft limits',
+        high: 5,
+        extreme: true
       },
       {
-        id: 'ho',
-        label: 'H/O (Handover)',
-        type: 'checkbox',
-        score: 3
+        id: 'its',
+        label: 'ITS: C / D',
+        low: 3,
+        high: 5,
+        autoCalculated: true
       },
       {
-        id: 'nf',
-        label: 'NF (Night Flight)',
-        type: 'checkbox',
-        score: 4
+        id: 'rain_prob',
+        label: 'Rain Prob: ≥ 0.2 mm / ≥ 0.4 mm / ≥ 0.6 mm',
+        low: 3,
+        med: 4,
+        high: 5
+      },
+      {
+        id: 'rwy_cond',
+        label: 'RWY Damp / Wet / Flooded',
+        med: 4,
+        high: 6,
+        extreme: true
+      },
+      {
+        id: 'enroute',
+        label: 'EnRoute: Temp ≤ 10º and/or Wind ≥ 25kts and/or Turbulence (each 3 points)',
+        low: 3,
+        med: 6,
+        high: 9
+      },
+      {
+        id: 'pop_density',
+        label: 'Enroute Population Density: Low (≥ 0, ≤300hab/km2) / High (≥300)',
+        low: 3,
+        high: 5
       }
     ]
   },
   {
-    id: 'human',
-    title: 'Human',
-    color: '#1976d2', // Blue
-    items: [
+    id: 'mission_profile',
+    title: 'Mission Profile',
+    rows: [
       {
-        id: 'out_sh',
-        label: 'Out of Station (Out/SH)',
-        type: 'radio',
-        options: [
-          { id: 'week', label: 'Week', score: 3 },
-          { id: 'wknd', label: 'WKND.', score: 5 }
-        ]
+        id: 'mission_type',
+        label: 'ISR or TRU/M / TRQ/I / MNT or Accept',
+        low: 3,
+        med: 4,
+        high: 5
       },
       {
-        id: 'personal',
-        label: 'Personal Factor',
-        type: 'pax-multiplier',
-        options: [
-          { id: 'punct', label: 'Punct. (2xPax)', score: 2 },
-          { id: 'recurr', label: 'Recurr. (4xPax)', score: 4 }
-        ]
-      },
-      {
-        id: 'cr',
-        label: 'Crew Rest (CR < 12h / ≥ 8h < 12h)',
-        type: 'checkbox',
-        score: 60
-      },
-      {
-        id: 'pl_ch',
-        label: 'Plan Change (Pl Ch)',
-        type: 'checkbox',
-        score: 4
-      },
-      {
-        id: 'eet',
-        label: 'Estimated Elapsed Time > 5h (EET +5hr)',
-        type: 'checkbox',
-        score: 2
-      },
-      {
-        id: 'unexp',
-        label: 'Unexpected Tasking/Crew Change (Unexp)',
-        type: 'radio',
-        options: [
-          { id: 'pri', label: 'PRI (PIC/Internal Pilot)', score: 3 },
-          { id: 'pre', label: 'PRE (External Pilot)', score: 6 }
-        ]
-      },
-      {
-        id: 'no_fly',
-        label: 'No Fly Days (No Fly)',
-        type: 'radio',
-        options: [
-          { id: 'pri_30', label: '> 30 PRI', score: 2 },
-          { id: 'pre_10', label: '> 10 PRE', score: 4 }
-        ]
-      },
-      {
-        id: 'event',
-        label: 'Flight Event (Event)',
-        type: 'radio',
-        options: [
-          { id: '2nd', label: '2nd flight of the day', score: 2 },
-          { id: '3rd_more', label: '3rd or more flights of the day', score: 4 }
-        ]
-      },
-      {
-        id: 'detached',
-        label: 'Days Detached (Detached)',
-        type: 'radio',
-        options: [
-          { id: 'det_5', label: '≥ 5 days', score: 3 },
-          { id: 'det_8', label: '≥ 8 days', score: 6 }
-        ]
+        id: 'mission_extras',
+        label: 'Strange Airfield and/or Handover and/or Night Flight (each 2 points)',
+        low: 2,
+        med: 4,
+        high: 6
       }
     ]
   },
   {
     id: 'material',
-    title: 'Material',
-    color: '#fbc02d', // Yellow/Amber
-    items: [
+    title: 'Material Factors',
+    rows: [
       {
-        id: 'rwy_l',
-        label: 'Runway Length < 400m (RWY L < 400M)',
-        type: 'checkbox',
-        score: 4
+        id: 'rwy_length',
+        label: 'RWY Length: ≤ 400m / ≤ 350m / 300m / ≤ aircraft limit',
+        low: 3,
+        med: 5,
+        high: 6,
+        extreme: true
       },
       {
-        id: 'rwy_w',
-        label: 'Runway Width < 15m (RWY W < 15M)',
-        type: 'checkbox',
-        score: 4
+        id: 'rwy_width',
+        label: 'RWY Width: ≤ 15m / ≤ 12,5m / 10m / ≤ aircraft limit',
+        low: 3,
+        med: 5,
+        high: 6,
+        extreme: true
       },
       {
         id: 'fod',
-        label: 'FOD (Foreign Object Debris Risk)',
-        type: 'checkbox',
-        score: 4
+        label: 'FOD',
+        high: 5
       },
       {
-        id: 'bkp_sys',
-        label: 'Missing Backup Systems (BKP SYS)',
-        type: 'select',
-        options: [
-          { id: 'none', label: 'None', score: 0 },
-          { id: 'pwr_hset', label: 'PWR or HSET down', score: 3 },
-          { id: 'gcs', label: 'GCS down', score: 8 },
-          { id: 'all', label: 'All backups down (PWR, GCS, HSET)', score: 38 }
-        ]
+        id: 'no_backup',
+        label: 'No Backup Control System (including RC)',
+        extreme: true
       }
     ]
   },
   {
-    id: 'environmental',
-    title: 'Environmental',
-    color: '#388e3c', // Green
-    items: [
+    id: 'human',
+    title: 'Human Factors',
+    rows: [
       {
-        id: 'xwind',
-        label: 'Crosswind (Xwind)',
-        type: 'radio',
-        options: [
-          { id: 'xw_5', label: '≥ 5 kts', score: 3 },
-          { id: 'xw_7', label: '≥ 7 kts', score: 6 }
-        ]
+        id: 'showtime',
+        label: 'Showtime: Out Service Hours Week / Weekend Daytime / Weekend Nighttime',
+        low: 3,
+        med: 4,
+        high: 5
       },
       {
-        id: 'iat_to',
-        label: 'Air Temp at Takeoff (IAT T/O)',
-        type: 'radio',
-        options: [
-          { id: 'temp_lo', label: '≤ 10 ºC', score: 3 },
-          { id: 'temp_hi', label: '≥ 35 ºC', score: 3 }
-        ]
+        id: 'personal_problems',
+        label: 'Personal Problems: 1 / 2 / 2+ Crew Members',
+        low: 3,
+        med: 4,
+        high: 5
       },
       {
-        id: 'its',
-        label: 'Index of Thermal Stress (ITS) - Auto-calculated',
-        type: 'radio',
-        options: [
-          { id: 'c', label: 'Caution (C)', score: 6 },
-          { id: 'd', label: 'Danger (D)', score: 9 }
-        ]
+        id: 'plan_eet_det',
+        label: 'Plan Change and/or EET +5Hrs and/or Detached: ≥ 5 (each 2 points)',
+        low: 2,
+        med: 4,
+        high: 6
       },
       {
-        id: 'rain_prob',
-        label: 'Rain Probability (Rain Prob)',
-        type: 'radio',
-        options: [
-          { id: 'rain_2', label: '≥ 0.2 mm/h', score: 3 },
-          { id: 'rain_5', label: '≥ 0.5 mm/h', score: 6 }
-        ]
+        id: 'unexperienced',
+        label: 'Unexperienced: PRI / PRI+OS / PRE',
+        low: 3,
+        med: 4,
+        high: 6
       },
       {
-        id: 'rwy_wet',
-        label: 'Wet Runway (RWY WET)',
-        type: 'checkbox',
-        score: 3
+        id: 'no_fly',
+        label: 'No Fly: >30PRI / >10PRE',
+        med: 4,
+        high: 5
       },
       {
-        id: 'enroute_temp',
-        label: 'Enroute Temperature ≤ 10 ºC',
-        type: 'checkbox',
-        score: 2
-      },
-      {
-        id: 'enroute_wind',
-        label: 'Enroute Wind ≥ 25 kts',
-        type: 'checkbox',
-        score: 2
-      },
-      {
-        id: 'over_populated',
-        label: 'Over Populated Area',
-        type: 'radio',
-        options: [
-          { id: 'low_density', label: '<300H/km2', score: 2 },
-          { id: 'high_density', label: '>= 300H/km2', score: 5 }
-        ]
+        id: 'event',
+        label: 'Event: 2nd / 3rd / 3rd or more',
+        low: 3,
+        med: 4,
+        high: 5
       }
     ]
+  }
+];
+
+export const specialFactorsConfig: SpecialFactorConfig[] = [
+  {
+    id: 'sf_crew_rest',
+    label: 'Crew Rest Reduction from 12H',
+    doa: 'Up to 10H',
+    tgen: 'Up to 8H'
+  },
+  {
+    id: 'sf_increment',
+    label: 'Special Increment Reduction (cf. RFA 500-2 § 403 b. e c.)',
+    tgen: 'TGEN CA'
+  },
+  {
+    id: 'sf_max_flight_time',
+    label: 'Waiver to exceed maximum flying time (cf. RFA 500-2 § 404)',
+    coa: 'Up to 10%',
+    doa: 'Up to 20%',
+    tgen: 'Over 20%'
+  },
+  {
+    id: 'sf_time_reduction',
+    label: 'Time reduction implementation (cf. RFA 500-2 § 406)',
+    coa: 'Up to 10%',
+    doa: 'Up to 20%',
+    tgen: 'Over 20%'
   }
 ];
 
@@ -367,14 +335,14 @@ export const getClosestValue = (arr: number[], val: number): number => {
 };
 
 export const calculateIts = (temp: number | '', humidity: number | ''): { value: number | null, zone: 'NORMAL' | 'CAUTION' | 'DANGER' | null } => {
-  if (temp === '' || humidity === '') {
+  if (temp === '' || humidity === '' || isNaN(Number(temp)) || isNaN(Number(humidity))) {
     return { value: null, zone: null };
   }
   const temps = Object.keys(itsTable).map(Number);
   const humidities = [10, 20, 30, 40, 50, 60, 70, 80];
 
-  const closestTemp = getClosestValue(temps, temp);
-  const closestHumidity = getClosestValue(humidities, humidity);
+  const closestTemp = getClosestValue(temps, Number(temp));
+  const closestHumidity = getClosestValue(humidities, Number(humidity));
 
   const row = itsTable[closestTemp];
   if (row && row[closestHumidity]) {
@@ -383,9 +351,30 @@ export const calculateIts = (temp: number | '', humidity: number | ''): { value:
   return { value: null, zone: null };
 };
 
-export const getApprovalLevel = (score: number): { level: string; color: string; bg: string } => {
-  if (score < 40) return { level: 'MC (Mission Commander)', color: '#2e7d32', bg: '#e8f5e9' }; // Green
-  if (score < 50) return { level: '991 Cmdt (Esquadra)', color: '#f57f17', bg: '#fffde7' };    // Yellow
-  if (score < 60) return { level: 'Cmdt GO (Grupo Operacional)', color: '#d84315', bg: '#fbe9e7' }; // Light red/orange
-  return { level: 'Gen CA (General Comandante Aéreo)', color: '#c62828', bg: '#ffebee' }; // Dark Red
+export type ApprovalRank = 0 | 1 | 2 | 3 | 4 | 5;
+
+const APPROVAL_LEVELS: { rank: ApprovalRank; range: string; level: string; color: string; bg: string }[] = [
+  { rank: 0, range: '0-39', level: 'PIC/FL/SOF', color: '#2e7d32', bg: '#e8f5e9' },
+  { rank: 1, range: '40-50', level: 'Sqn Commander', color: '#f57f17', bg: '#fffde7' },
+  { rank: 2, range: '51-60', level: 'OG Commander', color: '#ef6c00', bg: '#fff3e0' },
+  { rank: 3, range: '61-70', level: 'AOC Chief (cCOA)', color: '#d84315', bg: '#fbe9e7' },
+  { rank: 4, range: '71-85', level: 'AOC Director (DOA)', color: '#c62828', bg: '#ffebee' },
+  { rank: 5, range: '86-100 / Extreme', level: 'Air Commander (TGEN CA)', color: '#b71c1c', bg: '#ffcdd2' }
+];
+
+export const getApprovalLevel = (
+  score: number,
+  hasExtreme: boolean = false,
+  minSpecialRank: ApprovalRank = 0
+): { rank: ApprovalRank; level: string; color: string; bg: string } => {
+  let scoreRank: ApprovalRank = 0;
+  if (hasExtreme || score >= 86) scoreRank = 5;
+  else if (score >= 71) scoreRank = 4;
+  else if (score >= 61) scoreRank = 3;
+  else if (score >= 51) scoreRank = 2;
+  else if (score >= 40) scoreRank = 1;
+  else scoreRank = 0;
+
+  const finalRank = Math.max(scoreRank, minSpecialRank) as ApprovalRank;
+  return APPROVAL_LEVELS[finalRank];
 };

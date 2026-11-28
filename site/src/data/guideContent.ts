@@ -262,10 +262,12 @@ export const guideData: GuideSection[] = [
         content: {
           headers: ['Parameter', 'Value'],
           rows: [
+            [{text: 'AIRSPEED LIMITATIONS', colSpan: 2, bg: '#0056b3', color: 'white', bold: true}],
             ['Vne (Never Exceed)', '76 Kts'],
             ['Vmin', '42 Kts'],
             ['Vcruise', '51 - 57 Kts'],
             ['Vstall', '39.5 Kts'],
+            [{text: 'OPERATIONAL LIMITS', colSpan: 2, bg: '#0056b3', color: 'white', bold: true}],
             ['MTOW', '40 Kg'],
             ['MIN RUNWAY SIZE', '300x10 m'],
             ['MAX CEILING', '10100 ft'],
@@ -274,38 +276,26 @@ export const guideData: GuideSection[] = [
             ['IAT', '5 to 40 Cº'],
             ['HUMIDITY', '≤ 98%'],
             ['RAIN', '0,9 mm/h'],
-            ['VISIBILITY', '600 m']
+            ['GPS', '≥ 10'],
+            ['HDOP', '≤ 1'],
+            ['VISIBILITY', '600 m'],
+            [{text: 'EVENTS FOR MANDATORY INSPECTION', colSpan: 2, bg: '#d32f2f', color: 'white', bold: true}],
+            [{text: '• EXPOSURE TO HAIL OR ICE\n• EXPOSURE TO A LIGHTNING STORM\n• EXPOSURE TO HEAVY DUST OR SAND\n• BIRD STRIKE\n• PROPELLER STRIKE\n• FOREIGN OBJECT DAMAGE\n• HARD LANDING\n• EXCEEDING OPERATIONAL LIMITS', colSpan: 2}]
           ]
         }
       },
       {
         id: 'ec-engine-limits',
         title: 'ENGINE LIMITATIONS',
-        type: 'mixed',
+        type: 'table',
         content: {
-          tables: [
-            {
-              title: 'ENGINE LIMITATIONS – OGS42N',
-              rows: [
-                [{text: 'ENGINE LIMITATIONS – OGS42N', bg: '#0056b3', color: 'white', bold: true, center: true, colSpan: 6}],
-                ['RPM IDLE (GND)', {text: '<1800', bg: '#ff4d4d', center: true}, {text: '1800 - 3500', bg: '#4ade80', center: true, colSpan: 3}, {text: '>3500', bg: '#ff4d4d', center: true}],
-                ['RPM WOT (GND)', {text: '<5800', bg: '#ff4d4d', center: true}, {text: '5800 - 6700', bg: '#4ade80', center: true, colSpan: 3}, {text: '>6700', bg: '#ff4d4d', center: true}],
-                ['WOT TIME LIMITATION', {text: '• GROUND - LESS THAN 5 SECONDS (IF CHT IS LESS THAN 115ºC)\n• AIR - TWO MINUTES', colSpan: 5}],
-                ['RPM', {text: '<1800', bg: '#ff4d4d', center: true}, {text: '1800 - 2750', bg: '#facc15', center: true}, {text: '2750 - 6750', bg: '#4ade80', center: true}, {text: '6750 - 7000', bg: '#facc15', center: true}, {text: '>7000', bg: '#ff4d4d', center: true}],
-                ['CHT (Cº)', {text: '<70', bg: '#ff4d4d', center: true}, {text: '70 - 80', bg: '#facc15', center: true}, {text: '80 - 120', bg: '#4ade80', center: true}, {text: '120 - 130', bg: '#facc15', center: true}, {text: '>130', bg: '#ff4d4d', center: true}]
-              ]
-            },
-            {
-              title: 'ENGINE LIMITATIONS – OGS42N HORIZON',
-              rows: [
-                [{text: 'ENGINE LIMITATIONS – OGS42N HORIZON', bg: '#0056b3', color: 'white', bold: true, center: true, colSpan: 6}],
-                ['RPM IDLE (GND)', {text: '<1800', bg: '#ff4d4d', center: true}, {text: '1800 - 3500', bg: '#4ade80', center: true, colSpan: 3}, {text: '>3500', bg: '#ff4d4d', center: true}],
-                ['RPM WOT (GND)', {text: '<5800', bg: '#ff4d4d', center: true}, {text: '5800 - 6700', bg: '#4ade80', center: true, colSpan: 3}, {text: '>6700', bg: '#ff4d4d', center: true}],
-                ['WOT TIME LIMITATION', {text: '• GROUND - LESS THAN 5 SECONDS (IF CHT IS LESS THAN 115ºC)\n• AIR - TWO MINUTES', colSpan: 5}],
-                ['RPM', {text: '<1800', bg: '#ff4d4d', center: true}, {text: '2200 - 2750', bg: '#facc15', center: true}, {text: '2750 - 6750', bg: '#4ade80', center: true}, {text: '6750 - 7500', bg: '#facc15', center: true}, {text: '>7500', bg: '#ff4d4d', center: true}],
-                ['CHT (Cº)', {text: '<70', bg: '#ff4d4d', center: true}, {text: '70 - 80', bg: '#facc15', center: true}, {text: '80 - 130', bg: '#4ade80', center: true}, {text: '130 - 140', bg: '#facc15', center: true}, {text: '>140', bg: '#ff4d4d', center: true}]
-              ]
-            }
+          rows: [
+            [{text: 'ENGINE LIMITATIONS', bg: '#0056b3', color: 'white', bold: true, center: true, colSpan: 6}],
+            ['RPM IDLE (GND)', {text: '<1800', bg: '#ff4d4d', center: true}, {text: '1800 - 3500', bg: '#4ade80', center: true, colSpan: 3}, {text: '>3500', bg: '#ff4d4d', center: true}],
+            ['RPM WOT (GND)', {text: '<5800', bg: '#ff4d4d', center: true}, {text: '5800 - 6700', bg: '#4ade80', center: true, colSpan: 3}, {text: '>6700', bg: '#ff4d4d', center: true}],
+            ['WOT TIME LIMITATION', {text: '• GROUND - LESS THAN 5 SECONDS (IF CHT IS LESS THAN 115ºC)\n• AIR - TWO MINUTES', colSpan: 5}],
+            ['RPM', {text: '<1800', bg: '#ff4d4d', center: true}, {text: '1800 - 2750', bg: '#facc15', center: true}, {text: '2750 - 6750', bg: '#4ade80', center: true}, {text: '6750 - 7700', bg: '#facc15', center: true}, {text: '>7700', bg: '#ff4d4d', center: true}],
+            ['CHT (Cº)', {text: '<70', bg: '#ff4d4d', center: true}, {text: '70 - 80', bg: '#facc15', center: true}, {text: '80 - 120', bg: '#4ade80', center: true}, {text: '120 - 130', bg: '#facc15', center: true}, {text: '>130', bg: '#ff4d4d', center: true}]
           ]
         }
       },
@@ -595,7 +585,7 @@ export const guideData: GuideSection[] = [
 **Outras anomalias:** Antes dos 40kts, à voz de “ABORT, ABORT, ABORT”, PRE faz idle e aplica travões. Preparo-me para cortar motor à voz do PRE de “KILL ENGINE, KILL ENGINE, KILL ENGINE”. Depois dos 40kts, se emergência de motor ou fogo, o PRE aterra na pista remanescente ou faz teardrop e aterra na pista contraria. Caso seja outra emergência, avalia-se no ar.
 
 **If Auto T/Off:**
-• Descolagem automática na pista ___, subida até ___ pés, volta pela dir/esq , saída por ___ a ___ pés. Farei o countdown 3 2 1 e “mission”. PRI reporta “full throttle”, PRE “brakes off” e “airborn”.
+• Descolagem automática na pista ___, subida até ___ pés, volta pela dir/esq , saída por ___ a ___ pés. Farei o countdown 3 2 1 e “mission”. PRI reporta “full throttle”, OS vai reportando a IAS até indicação do PRE. PRE “brakes off” e “airborn”.
 **Fogo, falha de motor ou potência (<5800 RPM):** À voz de “ABORT, ABORT, ABORT”, faço stabilize, o PRE controla a aeronave.`
       },
       { 
@@ -603,11 +593,15 @@ export const guideData: GuideSection[] = [
         title: 'ENGINE TEST', 
         type: 'checklist', 
         content: [
+          'CAUTION: 1. Do not perform Engine Test below 80º or above 115º CHT.',
+          'CAUTION: 2. Do not perform more than three (3) WOT tests.',
+          'CAUTION: 3. WOT test should not take more than five (5) seconds.',
           '1. ENGINE TEST ....................... PERFORM (PRE) & REGISTER (MC)',
           '   • Ideal WOT: 5800-6200 RPM',
           '   • GEN: >34V',
           '   • Recommended idle: 2200-2600 RPM',
-          '2. MIN THRT SETTING .................. ADJUST (PRI) & REGISTER (MC)'
+          '2. MIN THRT SETTING .................. ADJUST (PRI) & REGISTER (MC)',
+          'NOTE: Get ATC/MC clearance for LINEUP / BACKTRACK'
         ] 
       },
       { 
@@ -978,58 +972,72 @@ export const guideData: GuideSection[] = [
       },
       {
         id: 'mp-config-icao',
-        title: 'OGS42 CONFIGURATION & ICAO CODES',
+        title: 'AIRCRAFT FLEET (CONFIG & ICAO CODES)',
         type: 'table',
         content: {
-          headers: ['PRT', 'ICAO CODE', 'AC NAME', 'BAT', 'FUEL'],
+          headers: ['TAIL Nº', 'CONFIG.', 'ICAO CODE', 'AC NAME', 'BATTERY', 'FUEL TANK'],
           rows: [
-            ['PRT001', '497CD->0', 'ABRANTES01', '2H', '16L'],
-            ['PRT002', '497CD->1', 'BEJA02', '2H', '11L'],
-            ['PRT003', '497CD->2', 'COIMBRA03', '2H', '16L'],
-            ['PRT004', '497CD->3', 'DIVOR04', '2H', '16L'],
-            ['PRT005', '497CD->4', 'ESPINHO05', '2H', '11L'],
-            ['PRT006', '497CD->5', 'FARO06', '2H', '16L'],
-            ['PRT007', '497CD->6', 'GAIA07', '1H', '11L'],
-            ['PRT008', '497CD->7', 'HORTA08', '1H', '11L'],
-            ['PRT009', '497CD->8', 'ILHAVO09', '1H', '11L'],
-            ['PRT010', '497CD->9', 'JUROMENHA10', '1H', '11L'],
-            ['PRT011', '497CD->A', 'LAJES11', '1H', '11L'],
-            ['PRT012', '497CD->B', 'MACHICO12', '1H', '16L']
+            ['PRT001', 'Horizon', '497CD->0', 'ABRANTES01', '1H', '16L'],
+            ['PRT002', 'Legacy', '497CD->1', 'BEJA02', '2H', '16L'],
+            ['PRT003', 'Legacy', '497CD->2', 'COIMBRA03', '2H', '16L'],
+            ['PRT004', 'Legacy', '497CD->3', 'DIVOR04', '2H', '16L'],
+            ['PRT005', 'Legacy', '497CD->4', 'ESPINHO05', '2H', '16L'],
+            ['PRT006', 'Legacy', '497CD->5', 'FARO06', '2H', '16L'],
+            ['PRT007', 'Legacy', '497CD->6', 'GAIA07', '1H', '16L'],
+            ['PRT008', 'Legacy', '497CD->7', 'HORTA08', '1H', '16L'],
+            ['PRT009', 'Legacy', '497CD->8', 'ILHAVO09', '1H', '16L'],
+            ['PRT010', 'Legacy', '497CD->9', 'JUROMENHA10', '1H', '16L'],
+            ['PRT011', 'Legacy', '497CD->A', 'LAJES11', '1H', '16L'],
+            ['PRT012', 'Horizon', '497CD->B', 'MACHICO12', '1H', '16L']
           ]
         }
       },
       {
         id: 'mp-callsign-cnl',
-        title: 'CALLSIGN & CNL',
+        title: 'CALLSIGN & CANCELLATION',
         type: 'mixed',
         content: {
-          table: {
-            headers: ['LOCAL', 'CALLSIGN (Day)', 'IFF (Day)', 'CALLSIGN (Night)', 'IFF (Night)'],
-            rows: [
-              ['LPOT', 'SHADW72', '5672', 'SHADW73', '5673'],
-              ['LPBJ', 'SPOOK74', '5674', 'SPOOK75', '5675'],
-              ['LPMI', 'KNIGT76', '5676', 'KNIGT77', '5677']
-            ]
-          },
           tables: [
             {
-              title: 'CÓDIGOS DE CANCELAMENTO (CNL)',
+              title: 'CALLSIGN (DIVDIR MISSIONS)',
+              headers: ['SITE', 'CALLSIGN', 'IFF', 'OBS'],
               rows: [
-                ['CNL 11', 'INDISPONIBILIDADE DE MATERIAL - AERONAVE'],
-                ['CNL 12', 'INDISPONIBILIDADE DE MATERIAL - Eq. MISSÃO / SENSORES'],
-                ['CNL 13', 'INDISPONIBILIDADE DE MATERIAL - ARMAMENTO'],
-                ['CNL 20', 'INDISPONIBILIDADE DE PESSOAL - TRIPULAÇÃO'],
-                ['CNL 31', 'CONDIÇÕES METEO - AERÓDROMO PARTIDA'],
-                ['CNL 32', 'CONDIÇÕES METEO - AERÓDROMO CHEGADA'],
-                ['CNL 33', 'CONDIÇÕES METEO - AERÓDROMO ROTA'],
-                ['CNL 34', 'CONDIÇÕES METEO - ÁREA DE OPERAÇÕES'],
-                ['CNL 35', 'CONDIÇÕES METEO - ALVO'],
-                ['CNL 40', 'PELA ENTIDADE BENEFICIÁRIA DA MISSÃO'],
-                ['CNL 51', 'RAZÕES OPERACIONAIS - AERÓDROMO DE PARTIDA'],
-                ['CNL 52', 'RAZÕES OPERACIONAIS - COORDENAÇÃO TÁCTICA'],
-                ['CNL 53', 'RAZÕES OPERACIONAIS - RESTRIÇÕES DE ESPAÇO AÉREO'],
-                ['CNL 55', 'RAZÕES OPERACIONAIS - OUTRAS'],
-                ['CNL 60', 'FALTA DE AUTORIZAÇÃO DE SOBREVOO E/OU ATERRAGEM']
+                ['LPOT', 'SHADW72', '5672', 'DAY FLIGHT'],
+                ['LPBJ', 'SPOOK74', '5674', 'DAY FLIGHT'],
+                ['LPMI', 'KNIGT76', '5676', 'DAY FLIGHT'],
+                ['LPOT', 'SHADW73', '5673', 'NIGHT FLIGHT'],
+                ['LPBJ', 'SPOOK75', '5675', 'NIGHT FLIGHT'],
+                ['LPMI', 'KNIGT77', '5677', 'NIGHT FLIGHT'],
+                [{text: 'NOTE: Valid for DIVDIR missions until the end of 2026.', colSpan: 4, center: true, italic: true}]
+              ]
+            },
+            {
+              title: 'CALLSIGN (OPER / INST / TRAINING)',
+              headers: ['TYPE', 'CALLSIGN', 'IFF', 'OBS'],
+              rows: [
+                ['OPER FAP', 'SWORD**', '56**', 'DAY AND NIGHT FLIGHT'],
+                ['OPER EXT', 'KNIGT**', '56**', 'DAY AND NIGHT FLIGHT'],
+                ['INST; TRM; TRQ; TRU', 'CROW**', '56**', 'DAY AND NIGHT FLIGHT']
+              ]
+            },
+            {
+              title: 'CANCELLATION CODES (CNL)',
+              rows: [
+                ['CNL 11', 'AIRCRAFT UNAVAILABILITY'],
+                ['CNL 12', 'MISSION EQUIPMENT / SENSOR UNAVAILABILITY'],
+                ['CNL 13', 'WEAPON SYSTEM UNAVAILABILITY'],
+                ['CNL 20', 'CREW UNAVAILABILITY'],
+                ['CNL 31', 'WEATHER CONDITIONS – DEPARTURE AIRFIELD'],
+                ['CNL 32', 'WEATHER CONDITIONS – ARRIVAL AIRFIELD'],
+                ['CNL 33', 'WEATHER CONDITIONS – EN ROUTE'],
+                ['CNL 34', 'WEATHER CONDITIONS – AREA OF OPERATIONS'],
+                ['CNL 35', 'WEATHER CONDITIONS – TARGET'],
+                ['CNL 40', 'BY THE MISSION BENEFICIARY'],
+                ['CNL 51', 'OPERATIONAL REASONS – DEPARTURE AIRFIELD'],
+                ['CNL 52', 'OPERATIONAL REASONS – TACTICAL COORDINATION'],
+                ['CNL 53', 'OPERATIONAL REASONS – AIRSPACE RESTRICTIONS'],
+                ['CNL 55', 'OPERATIONAL REASONS – OTHER'],
+                ['CNL 60', 'LACK OF OVERFLIGHT AND/OR LANDING CLEARANCE']
               ]
             }
           ]
@@ -1037,45 +1045,45 @@ export const guideData: GuideSection[] = [
       },
       {
         id: 'mp-airtasks',
-        title: 'AIRTASKS',
+        title: 'AIRTASK',
         type: 'table',
         content: {
           headers: ['Code', 'Description'],
           rows: [
-            [{text: 'TIPO DE MISSÃO', colSpan: 2, bg: '#eee', bold: true}],
-            ['00U / 80U / 90U', 'Treino / Manutenção / Instrução na base mãe'],
-            ['00A / 80A / 90A', 'Treino / Manutenção / Instrução fora da base mãe'],
-            ['40A', 'Operacional VTER'],
-            ['45A', 'Operacional VMAR'],
-            [{text: 'MODALIDADES DE ACÇÃO', colSpan: 2, bg: '#eee', bold: true}],
+            [{text: 'MISSION TYPE', colSpan: 2, bg: '#eee', bold: true}],
+            ['00U / 80U / 90U', 'Training / Maintenance / Instruction at Home Base'],
+            ['00A / 80A / 90A', 'Training / Maintenance / Instruction Away from Home Base'],
+            ['40A', 'GND Operations'],
+            ['45A', 'SEA Operations'],
+            [{text: 'COURSES OF ACTION', colSpan: 2, bg: '#eee', bold: true}],
             ['AQUAL', 'Aircraft Qualification'],
             ['INST', 'Instruction'],
             ['ISR', 'Intelligence Surveillance & Reconnaissance'],
             ['MNT', 'Maintenance'],
             ['AMOV', 'Air Movement'],
             ['ADEM', 'Air Demostration'],
-            [{text: 'TIPO DE MODALIDADE', colSpan: 2, bg: '#eee', bold: true}],
-            ['INST', 'Instrução'],
-            ['OPER', 'Operacional'],
-            ['TRM', 'Treino De Manutenção De Qualificação'],
-            ['TRQ', 'Treino De Qualificação'],
-            ['TRU', 'Treino De Uniformização'],
-            [{text: 'DESIGNADORES DE MISSÃO', colSpan: 2, bg: '#eee', bold: true}],
-            ['00', 'Teste Ou Treino'],
-            ['20', 'Caça'],
-            ['25', 'Caça (Marítimo)'],
-            ['30', 'Ataque'],
-            ['35', 'Ataque (Marítimo)'],
-            ['40', 'Reconhecimento'],
-            ['45', 'Reconhecimento (Marítimo)'],
-            ['50', 'Transporte'],
-            ['55', 'Transporte (Marítimo)'],
-            ['60', 'Apoio Ao Combate Sar'],
-            ['65', 'Apoio Ao Combate Sar (Marítimo)'],
-            ['70', 'Treino'],
-            ['75', 'Treino (Marítimo)'],
-            ['80', 'Manutenção'],
-            ['90', 'Instrução']
+            [{text: 'COURSE OF ACTION TYPE', colSpan: 2, bg: '#eee', bold: true}],
+            ['INST', 'Instruction'],
+            ['OPER', 'Operational'],
+            ['TRM', 'Qualification Maintenance Training'],
+            ['TRQ', 'Qualification Training'],
+            ['TRU', 'Standardization Training'],
+            [{text: 'MISSION DESIGNATORS', colSpan: 2, bg: '#eee', bold: true}],
+            ['00', 'Test or Training'],
+            ['20', 'Fighter'],
+            ['25', 'Fighter (Maritime)'],
+            ['30', 'Attack'],
+            ['35', 'Attack (Maritime)'],
+            ['40', 'Reconnaissance'],
+            ['45', 'Reconnaissance (Maritime)'],
+            ['50', 'Transport'],
+            ['55', 'Transport (Maritime)'],
+            ['60', 'Combat Support SAR'],
+            ['65', 'Combat Support SAR (Maritime)'],
+            ['70', 'Training'],
+            ['75', 'Training (Maritime)'],
+            ['80', 'Maintenance'],
+            ['90', 'Instruction']
           ]
         }
       },
@@ -1087,7 +1095,7 @@ export const guideData: GuideSection[] = [
           image: '/assets/flight-plan.png',
           checklist: [
             '--- SUBMISSION & AREAS ACTIVATION ---',
-            'Texto a introduzir no email para LPPPARO@NAV.PT:',
+            'E-mail to LPPPARO@NAV.PT example:',
             '',
             '(FPL-SPRTN40-IM',
             '-1ZZZZ/L-GV/E',
@@ -1097,12 +1105,13 @@ export const guideData: GuideSection[] = [
             '-DOF/251203 REG/PRT004 CODE/497CD3 TYP/OGS42N PER/A',
             'STS/STATE OPR/PRT AIR FORCE NAV/GPS ADS B',
             'RMK/SSR3040 00A4658 UNMANNED AIRCRAFT RTE DCT',
-            'N DCT N9 DCT N4 DCT N9 DCT N DCT N DCT',
+            'N DCT N9 DCT N4 DCT N9 DCT N DCT',
             '-E/0900 P/TBN R/UE',
             '-A/GREY)',
+            '915555555',
             '',
-            '• Sempre que houver atividade na área R73 (N, C ou S), enviar email no dia anterior para: CA.SECGEA@EMFA.GOV.PT',
-            '• Se houver necessidade imediata de ativar a área pode ser em coordenação tática com a EITA'
+            '• Whenever there is activity in the R73 area (N, C or S), send an email on the day before to the Airspace Management Sector: CA.SECGEA@EMFA.GOV.PT',
+            '• If there is an immediate need to activate the area, this may be tactically coordinated with EITA.'
           ]
         }
       },
@@ -1125,29 +1134,29 @@ export const guideData: GuideSection[] = [
         content: {
           image: '/assets/op-area-north.png',
           table: {
-            headers: ['AREA', 'MEF (ft)'],
+            headers: ['AREAS', 'MEF (MSL)'],
             rows: [
-              ['N', '4900\''],
-              ['N1', '3300\''],
-              ['N2', '5100\''],
-              ['N3', '5100\''],
-              ['N4', '5600\''],
-              ['N5', '5600\''],
-              ['N6', '4900\''],
-              ['N7', '4900\''],
-              ['N8', '5600\''],
-              ['N9', '5600\''],
-              ['N10', '4900\''],
-              ['N11', '4900\''],
-              ['N12', '5200\''],
-              ['N13', '5200\''],
-              ['N14', '4500\''],
-              ['N15', '4500\''],
-              ['N16', '5200\''],
-              ['N17', '5200\''],
-              ['N18', '5100\''],
-              ['N19', '5100\''],
-              [{text: 'Transition Altitude: 5000FT AMSL', colSpan: 2, center: true, italic: true}]
+              ['N', '4000\''],
+              ['N1', '3100\''],
+              ['N2', '4700\''],
+              ['N3', '4700\''],
+              ['N4', '5100\''],
+              ['N5', '3200\''],
+              ['N6', '4800\''],
+              ['N7', '4800\''],
+              ['N8', '4700\''],
+              ['N9', '4200\''],
+              ['N10', '4000\''],
+              ['N11', '3600\''],
+              ['N12', '4600\''],
+              ['N13', '3500\''],
+              ['N14', '3400\''],
+              ['N15', '3100\''],
+              ['N16', '4700\''],
+              ['N17', '4100\''],
+              ['N18', '2700\''],
+              ['N19', '3800\''],
+              [{text: 'NOTE: Transition Altitude 5000FT AMSL.', colSpan: 2, center: true, italic: true}]
             ]
           }
         }
@@ -1159,38 +1168,38 @@ export const guideData: GuideSection[] = [
         content: {
           image: '/assets/op-area-center.png',
           table: {
-            headers: ['AREA', 'MEF (ft)'],
+            headers: ['AREAS', 'MEF (MSL)'],
             rows: [
-              ['C', '4600\''],
-              ['C1', '5100\''],
-              ['C2', '7100\''],
-              ['C3', '7100\''],
-              ['C4', '2400\''],
-              ['C5', '4600\''],
-              ['C6', '7100\''],
-              ['C7', '7100\''],
-              ['C8', '4600\''],
-              ['C9', '7100\''],
-              ['C10', '7100\''],
-              ['C11', '2800\''],
-              ['C12', '4500\''],
-              ['C13', '4600\''],
-              ['C14', '4600\''],
-              ['C15', '2800\''],
-              ['C16', '4500\''],
-              ['C17', '4500\''],
-              ['C18', '4600\''],
-              ['C19', '4600\''],
-              ['C20', '2800\''],
-              ['C21', '1500\''],
-              ['C22', '3900\''],
-              ['C23', '2000\''],
-              ['C24', '2700\''],
+              ['C', '4000\''],
+              ['C1', '3800\''],
+              ['C2', '3800\''],
+              ['C3', '5300\''],
+              ['C4', '500\''],
+              ['C5', '4000\''],
+              ['C6', '4600\''],
+              ['C7', '6600\''],
+              ['C8', '3500\''],
+              ['C9', '3800\''],
+              ['C10', '3600\''],
+              ['C11', '2300\''],
+              ['C12', '1600\''],
+              ['C13', '2400\''],
+              ['C14', '2000\''],
+              ['C15', '2300\''],
+              ['C16', '1000\''],
+              ['C17', '2400\''],
+              ['C18', '2200\''],
+              ['C19', '3400\''],
+              ['C20', '500\''],
+              ['C21', '600\''],
+              ['C22', '3400\''],
+              ['C23', '800\''],
+              ['C24', '1500\''],
               [{text: 'R73 AREAS', colSpan: 2, bg: '#eee', bold: true, center: true}],
-              ['R73CN', '2300\''],
-              ['R73CC', '1000\''],
-              ['R73CS', '1600\''],
-              [{text: 'Transition Altitude: 4000FT AMSL', colSpan: 2, center: true, italic: true}]
+              ['R73CN', '2200\''],
+              ['R73CC', '1300\''],
+              ['R73CS', '1800\''],
+              [{text: 'NOTE: Transition Altitude 4000FT AMSL.', colSpan: 2, center: true, italic: true}]
             ]
           }
         }
@@ -1202,40 +1211,40 @@ export const guideData: GuideSection[] = [
         content: {
           image: '/assets/op-area-south.png',
           table: {
-            headers: ['AREA', 'MEF (ft)'],
+            headers: ['AREAS', 'MEF (MSL)'],
             rows: [
-              ['S', '3500\''],
-              ['S1', '2700\''],
-              ['S2', '2700\''],
-              ['S3', '2000\''],
-              ['S4', '-'],
+              ['S', '3000\''],
+              ['S1', '1500\''],
+              ['S2', '2200\''],
+              ['S3', '1400\''],
+              ['S4', '1700\''],
               ['S5', '-'],
-              ['S6', '100\''],
-              ['S7', '1700\''],
-              ['S8', '2000\''],
-              ['S9', '2000\''],
-              ['S10', '100\''],
-              ['S11', '1700\''],
-              ['S12', '1900\''],
-              ['S13', '1900\''],
-              ['S14', '100\''],
-              ['S15', '3500\''],
-              ['S16', '3500\''],
-              ['S17', '3500\''],
-              ['S18', '100\''],
-              ['S19', '3500\''],
-              ['S20', '3500\''],
-              ['S21', '100\''],
-              ['S22', '1100\''],
-              ['S23', '1100\''],
-              ['S24', '100\''],
+              ['S6', '-'],
+              ['S7', '1000\''],
+              ['S8', '1100\''],
+              ['S9', '600\''],
+              ['S10', '-'],
+              ['S11', '300\''],
+              ['S12', '1300\''],
+              ['S13', '1300\''],
+              ['S14', '-'],
+              ['S15', '400\''],
+              ['S16', '1400\''],
+              ['S17', '1600\''],
+              ['S18', '-'],
+              ['S19', '-'],
+              ['S20', '1200\''],
+              ['S21', '-'],
+              ['S22', '-'],
+              ['S23', '200\''],
+              ['S24', '-'],
               ['S25', '-'],
-              ['S26', '-'],
+              ['S26', '200\''],
               ['S27', '-'],
               ['S28', '-'],
               ['S29', '-'],
               ['S30', '-'],
-              [{text: 'Transition Altitude: 4000FT AMSL', colSpan: 2, center: true, italic: true}]
+              [{text: 'NOTE: Transition Altitude 4000FT AMSL.', colSpan: 2, center: true, italic: true}]
             ]
           }
         }
@@ -1247,34 +1256,34 @@ export const guideData: GuideSection[] = [
         content: {
           image: '/assets/work-aerea-lpbj.png',
           table: {
-            headers: ['AREA', 'MEF (ft)'],
+            headers: ['AREAS', 'MEF (MSL)'],
             rows: [
-              ['B1', '2000\''],
-              ['B2', '2700\''],
-              ['B3', '2700\''],
-              ['B4', '2900\''],
-              ['B5', '2000\''],
-              ['B6', '2000\''],
-              ['B7', '1900\''],
-              ['B8', '2900\''],
-              ['B9', '2900\''],
-              ['B10', '2000\''],
-              ['B11', '1900\''],
-              ['B12', '2900\''],
-              ['B13', '2900\''],
-              ['B14', '1900\''],
-              ['B15', '2900\''],
-              ['B16', '2900\''],
-              ['B17', '1900\''],
-              ['B18', '1800\''],
-              ['B19', '2900\''],
-              ['B20', '1800\''],
-              ['B21', '1800\''],
-              ['B22', '2900\''],
-              ['B23', '2500\''],
-              ['B24', '2500\''],
-              ['B25', '2500\''],
-              [{text: 'Transition Altitude: 4000FT AMSL', colSpan: 2, center: true, italic: true}]
+              ['B1', '1000\''],
+              ['B2', '1200\''],
+              ['B3', '1200\''],
+              ['B4', '1300\''],
+              ['B5', '800\''],
+              ['B6', '1300\''],
+              ['B7', '1400\''],
+              ['B8', '1000\''],
+              ['B9', '1000\''],
+              ['B10', '800\''],
+              ['B11', '800\''],
+              ['B12', '1400\''],
+              ['B13', '1400\''],
+              ['B14', '1000\''],
+              ['B15', '800\''],
+              ['B16', '1800\''],
+              ['B17', '700\''],
+              ['B18', '700\''],
+              ['B19', '900\''],
+              ['B20', '1000\''],
+              ['B21', '1300\''],
+              ['B22', '800\''],
+              ['B23', '1600\''],
+              ['B24', '1100\''],
+              ['B25', '600\''],
+              [{text: 'NOTE: Transition Altitude 4000FT AMSL.', colSpan: 2, center: true, italic: true}]
             ]
           }
         }
@@ -1284,53 +1293,47 @@ export const guideData: GuideSection[] = [
         title: 'AIRSPACE - CLASS G',
         type: 'table',
         content: {
-          headers: ['Provision', 'IFR (GAT)', 'VFR (GAT)', 'Operational and Training Low Level Flights (OAT)'],
+          headers: ['Provision', 'IFR', 'VFR'],
           rows: [
-            ['SEPARATION PROVIDED', 'NIL', 'NIL', 'NIL'],
-            ['SERVICE PROVIDED', 'Flight Information Service (FIS)', 'FIS', 'Flight Information Service'],
-            ['VMC MINIMA', 'Not Applicable', 
-              'At and above FL100:\n• 8 Km visibility\n• 1500 m horizontal and 300 m vertical distance from clouds\n\n' +
-              'Below FL100 and above 3000 ft AMSL or 1000 ft AGL whichever is higher:\n• 5 Km visibility\n• 1500 m horizontal and 300 m vertical distance from clouds\n\n' +
-              'At and below 3000 ft AMSL or 1000 ft AGL whichever is higher:\n• 5 Km* visibility\n• Clear of cloud and in sight of ground or water', 
-              'Not Applicable'
+            ['Separation provided', 'Not provided', 'Not provided'],
+            ['Service provided', 'Flight Information Service', 'Flight Information Service'],
+            ['VMC Minima', 'Not applicable', 
+              'At and Above FL100:\n• 8 KM visibility\n• 1500M horizontal and 300M vertical distance from cloud.\n\n' +
+              'Below FL100 to 3000FT AMSL or 1000FT above terrain, whichever is the higher:\n• 5 KM visibility\n• 1500M horizontal and 300M vertical distance from cloud.\n\n' +
+              'At and below 3000FT AMSL or 1000FT above terrain whichever is higher:\n• 5KM clear of cloud and in sight * of ground or water.'
             ],
-            ['SPEED LIMITATION**', '250 Kt IAS below 3050 m (10000 ft AMSL)', '250 Kt IAS below 3050 m (10000 ft AMSL)', 'MACH 0.7'],
-            ['RADIO COMMUNICATION', 'Continuous two-way', 
-              'Within Lisbon FIR:\n• Civilian ACFT not required***;\n• MIL ACFT required with Lisboa INFORMATION.\n\n' +
-              'Within Santa Maria Oceanic FIR:\n• Required.', 
-              'Continuous two-way'
+            ['Speed limitation **', '250KT IAS below 3050M (10000FT) AMSL', '250KT IAS below 3050M (10000FT) AMSL'],
+            ['Radio Communication', 'Continuous two-way', 
+              'Within Lisboa FIR: Not required, except in ATZ and RMZ/TMZ in Lisboa FIR.\n\n' +
+              'Within Santa Maria Oceanic FIR: Required.'
             ],
-            ['FLIGHT PLAN', 'Required for MIL ACFT', 'Required for MIL ACFT', 'Required'],
-            [{text: '* Helicopters at or below 3000 ft AMSL and in sight of the surface may operate at a speed which, having regard to the visibility, is reasonable.\n' +
-                    '** When the height of transition altitude is lower than 3050 m (10000 ft AMSL), FL100 should be used in lieu of 10000 ft.\n' +
-                    '*** Except in LPBG (AIP PORTUGAL AD 2.17), LPVR (AIP PORTUGAL AD 2.17), LPCH and LPPM (AIP PORTUGAL ENR 2.2.1.4.) ATZ.\n\n' +
-                    'Class G Airspace comprises: All airspace not covered by classes "A", "C" and "D" within Lisboa FIR and Santa Maria Oceanic FIR.', colSpan: 4, italic: true}]
+            ['ATC Clearance', 'Not required', 'Not required'],
+            [{text: '* Helicopters at or below 3000 FT AMSL and clear of cloud and in sight of the surface may operate at a speed which, having regard to the visibility, is reasonable.\n' +
+                    '** When the height of transition altitude is lower than 3050 M (10000 FT) AMSL, FL100 should be used in lieu of 10000 FT.\n\n' +
+                    'Class G Airspace comprises: All Airspace not covered by classes A, C and D within the Lisboa FIR and Santa Maria Oceanic FIR.', colSpan: 3, italic: true}]
           ]
         }
       },
       {
         id: 'mp-sar-signals',
-        title: 'SAR SIGNALS & TRANSITION',
-        type: 'table',
+        title: 'TRANSITION ALTITUDES & SAR SIGNALS',
+        type: 'mixed',
         content: {
-          headers: ['Message', 'Symbol', 'Message', 'Symbol'],
-          rows: [
-            [{text: 'SEARCH AND RESCUE SIGNALS', colSpan: 4, bg: '#eee', bold: true, center: true}],
-            ['Require Assistance', 'V', 'Yes or Affirmative', 'Y'],
-            ['Require Medical Assist.', 'X', 'Proceeding in this dir.', '↑'],
-            ['No or Negative', 'N', 'IF IN DOUBT USE', 'SOS'],
-            [{text: 'FOR RESCUE UNITS', colSpan: 4, bg: '#ddd', bold: true, center: true}],
-            ['Operation Completed', 'LLL', 'Found all personnel', 'LL'],
-            ['Found only some pers.', '++', 'We are not able to cont.', 'XX'],
-            [{text: 'TRANSITION ALTITUDES', colSpan: 4, bg: '#eee', bold: true, center: true}],
-            ['LPOT / LPBJ / Cascais / Lisboa / Porto / Beja / Évora', '4000 ft', 'LPMI / Madeira / Porto Santo', '5000 ft'],
-            ['Bragança / Vila Real', '8000 ft', '', '']
-          ]
+          table: {
+            title: 'TRANSITION ALTITUDES & TRANSITION LEVEL (QNH)',
+            headers: ['Location', 'TA (FT)', '<942.2', '942.2-959.4', '959.5-977.1', '977.2-995.0', '995.1-1013.2', '1013.3-1031.6', '1031.7-1050.3', '>1050.3'],
+            rows: [
+              ['Cascais / Faro / Lisboa / Porto / Beja / Évora AD', '4000', '75', '70', '65', '60', '55', '50', '45', '40'],
+              ['Madeira / Porto Santo AD', '5000', '85', '80', '75', '70', '65', '60', '55', '50'],
+              ['Vila Real / Bragança AD', '8000', '115', '110', '105', '100', '95', '90', '85', '80']
+            ]
+          },
+          image: '/assets/sar-signals.png'
         }
       },
       {
         id: 'mp-antenna-coverage',
-        title: 'MAXIMUM ANTENNAS COVERAGE (43NM)',
+        title: 'STC RANGE – 43NM',
         type: 'image',
         content: ['/assets/antenas-coverage.png']
       },
@@ -1349,26 +1352,27 @@ export const guideData: GuideSection[] = [
         title: 'CONTACTS',
         type: 'table',
         content: {
-          headers: ['LOCAL', 'POSITION', 'TLM / EXT', 'OUTLOOK'],
+          headers: ['LOCAL', 'POSITION', 'INT / EXT', 'OUTLOOK'],
           rows: [
+            [{text: 'LPOT', colSpan: 1, bold: true}, 'MC', '590 481 / 912 573 229', 'e991.ao.adj@emfa.gov.pt'],
+            ['', 'OPS', '590 457 / 912 741 326', ''],
+            ['', 'COCKPIT', '502 981', ''],
+            ['', 'CCSD', '502 033 / 263 740 147', '-'],
             [{text: 'LPMI', colSpan: 1, bold: true}, 'MC', '590 465 / 912 741 812', 'e991.ao.adj@emfa.gov.pt'],
             ['', 'OPS', '590 424 / 912 741 864', ''],
             ['', 'COCKPIT', '509 555 / 217 716 106', ''],
             ['', 'GNR', '278 201 000', '-'],
             ['', 'Diretor AD', '932 657 050', 'dir.aerodromo.lpmi@gmail.com'],
-            [{text: 'LPOT', colSpan: 1, bold: true}, 'MC', '590 481 / 912 573 229', 'e991.ao.adj@emfa.gov.pt'],
-            ['', 'OPS', '590 457 / 912 741 326', ''],
-            ['', 'COCKPIT', '502 981', ''],
-            ['', 'CCSD', '502 033 / 263 740 147', '-'],
             [{text: 'LPBJ', colSpan: 1, bold: true}, 'MC', '590 455 / 912 741 767', 'e991.ao.adj@emfa.gov.pt'],
             ['', 'OPS', '590 458 / 912 741 842', ''],
             ['', 'COCKPIT', '550 554', ''],
             ['', 'CCSD', '550 092 / 284 314 692', '-'],
             [{text: 'OUTROS', colSpan: 1, bold: true}, 'EITA', '509 335 / 217 716 175', '-'],
             ['', 'OPS CA', '529 305 / 217 708 205', '-'],
-            ['', 'CMDT GO21', '590 066 / 915 064 366', 'cfmta.go.cmdt@emfa.gov.pt'],
+            ['', 'CMDT GO21', '590 066 / 915 064 366', 'cfmtfa.go.cmdt@emfa.gov.pt'],
             ['', 'CMDT E991', '590 920 / 913 874 429', 'e991.cmdt@emfa.gov.pt'],
-            ['', 'OFOPS E991', '590 874 / 919 425 747', 'e991.esqlhao@emfa.gov.pt']
+            ['', 'OFOPS E991', '590 874 / 919 425 747', 'e991.esqlhao@emfa.gov.pt'],
+            ['', 'OPS E991', '502 986 / 263 740 135', 'e991.spo@emfa.gov.pt']
           ]
         }
       },
@@ -1377,72 +1381,72 @@ export const guideData: GuideSection[] = [
         title: 'GENERAL DETACHMENTS CHECKLIST',
         type: 'checklist',
         content: [
-          '1. Pedir NOTAM(s) (10 dias úteis antecedência)',
-          '2. Pedir "tasking" da missão',
-          '3. Solicitar à EMA Aeronaves para a missão',
-          '4. Solicitar à EMA GCS Móvel/Portátil (se nec.)',
-          '5. Solicitar à EMA 1 kit de PRE completo',
-          '6. Pedir Guias de Marcha',
-          '7. Reservar dormidas militares (e-mail dat.spmissoes)',
-          '8. Fazer reserva no restaurante',
-          '9. Solicitar kit de transmissões (Telemóvel, Comms 1/2, Rádio Aero)',
-          '10. Solicitar kit noturno (se nec.)',
-          '11. Solicitar viatura(s) para a operação',
-          '12. Verificar níveis óleo, água, adblue e combustível',
-          '13. Verificar boletim das viaturas',
-          '14. Confirmar cartão Galp frota',
-          '15. Pedir atrelado e matrícula (se nec.)'
-        ]
-      },
-      {
-        id: 'mp-detach-lpbj',
-        title: 'LPBJ (BEJA) CHECKLIST',
-        type: 'checklist',
-        content: [
-          '1. Coordenar atividade aérea com as Operações de Beja',
-          '2. Pedir NOTAM(s) (10 dias úteis antecedência)',
-          '3. Pedir "tasking" da missão',
-          '4. Solicitar à EMA Aeronaves para a missão',
-          '5. Solicitar à EMA GCS Móvel/Portátil (se nec.)',
-          '6. Solicitar à EMA 1 kit de PRE completo',
-          '7. Pedir Guias de Marcha',
-          '8. Reservar Alojamento',
-          '9. Marcar Refeições',
-          '10. Solicitar kit de transmissões (Telemóvel, Comms 1/2, Rádio Aero)',
-          '11. Solicitar kit noturno (se nec.)',
-          '12. Solicitar viatura(s) para a operação',
-          '13. Verificar níveis óleo, água, adblue e combustível',
-          '14. Verificar boletim das viaturas',
-          '15. Confirmar cartão Galp frota',
-          '16. Pedir atrelado e matrícula (se nec.)'
-        ]
-      },
-      {
-        id: 'mp-detach-lpmi',
-        title: 'LPMI (MIRANDELA) CHECKLIST',
-        type: 'checklist',
-        content: [
           '1. Pedir NOTAM(s) (caso necessário) com 10 dias úteis de antecedência',
           '2. Pedir “tasking” da missão',
           '3. Solicitar à EMA Aeronaves para a missão',
           '4. Solicitar à EMA GCS Móvel/Portátil (caso necessário)',
           '5. Solicitar à EMA 1 kit de PRE completo',
           '6. Pedir Guias de Marcha',
-          '7. Enviar e-mail para dat.spmissoes@emfa.gov.pt com o ficheiro "ANEXO PADM.xlsx" preenchido com as datas, local e dados dos militares (Em CC ldsimoes@emfa.gov.pt), para reservar as dormidas dos militares (Preferencial Hotel D. Dinis, motivo garagem)',
-          '8. Fazer reserva no restaurante (965 003 843). Caso não exista, solicitar restaurante da mesma forma descrita no ponto 7',
-          '9. Solicitar à Logística a chave do cockpit',
-          '10. Solicitar à Logística os coletes refletores',
-          '11. Solicitar à Logística um kit de transmissões para destacamento: x1 telemóvel MC; 1x kit “comms 1”; 3x rádios “comms 2”; 1x rádio aeronáutico;',
-          '12. Solicitar à Logística o kit noturno (caso necessário)',
-          '13. Solicitar à Logística viatura(s) para a operação',
-          '14. Verificar níveis do óleo, água, adblue e combustível da(s) viatura(s)',
-          '15. Verificar boletim das viaturas',
-          '16. Confirmar cartão Galp frota na(s) viatura(s)',
-          '17. Pedir atrelado e matrícula (caso necessário)',
-          '18. Contactar o Diretor do Aeródromo de Mirandela (Sr. João Vinhais – 932657050) sempre que se pretenda entrar e sair do aeródromo, para que este possa ativar ou desativar o alarme',
-          '19. Contactar CA (CCSD) (509100) antes de entrar e após sair do aeródromo',
-          '20. Todos os assuntos relativos ao Hangar contactar presidente do Aeroclube de Mirandela (Sr. Edgar Vieira - 914170664)',
-          '21. Utilizar a aplicação “SALTO” para abertura de portas no aeródromo'
+          '7. Enviar e-mail para dat.spmissoes@emfa.gov.pt com o ficheiro "ANEXO PADM.xlsx" preenchido com as datas, local e dados dos militares (Em CC ldsimoes@emfa.gov.pt), para reservar as dormidas dos militares',
+          '8. Fazer reserva no restaurante (verificar se existe contrato ativo). Caso não exista, solicitar restaurante da mesma forma descrita no ponto 7',
+          '9. Solicitar à Logística um kit de transmissões para destacamento: 1 Telemóvel MC; 1 Kit “comms 1”; 3 Rádios “comms 2”; 1 Rádio aeronáutico',
+          '10. Solicitar à Logística o kit noturno (caso necessário)',
+          '11. Solicitar à Logística viatura(s) para a operação',
+          '12. Verificar níveis de óleo, água, adblue e combustível da(s) viatura(s)',
+          '13. Verificar boletim das viaturas',
+          '14. Confirmar cartão Galp frota na(s) viatura(s)',
+          '15. Pedir atrelado e matrícula (caso necessário)'
+        ]
+      },
+      {
+        id: 'mp-detach-lpbj',
+        title: 'DETACHMENTS CHECKLIST - LPBJ',
+        type: 'checklist',
+        content: [
+          '1. Coordinate air operations with Beja OPS',
+          '2. Request NOTAM(s), if required, 10 working days in advance',
+          '3. Request mission tasking',
+          '4. Request aircraft from EMA for the mission',
+          '5. Request Mobile/Portable GCS from EMA, if required',
+          '6. Request one complete PRE kit from EMA',
+          '7. Request movement orders',
+          '8. Book accommodation',
+          '9. Arrange meals',
+          '10. Request a detachment communications Kit from Logistics: 1 MC mobile phone; 1 “Comms 1” Kit; 3 “Comms 2” radios; 1 aviation radio',
+          '11. Request the night operations Kit from Logistics, if required',
+          '12. Request vehicle(s) from Logistics for the operation',
+          '13. Check the oil, coolant, AdBlue and fuel levels of the vehicle(s)',
+          '14. Check the vehicle(s) logbook(s)',
+          '15. Confirm the Galp fleet card(s) in the vehicle(s)',
+          '16. Request a trailer and registration plate, if required'
+        ]
+      },
+      {
+        id: 'mp-detach-lpmi',
+        title: 'DETACHMENTS CHECKLIST - LPMI',
+        type: 'checklist',
+        content: [
+          '1. Request NOTAM(s), if required, 10 working days in advance',
+          '2. Request mission tasking',
+          '3. Request aircraft from EMA for the mission',
+          '4. Request Mobile/Portable GCS from EMA, if required',
+          '5. Request one complete PRE kit from EMA',
+          '6. Request movement orders',
+          '7. Send an email to dat.spmissoes@emfa.gov.pt with the completed "ANEXO PADM.xlsx" file, including the date, location and military personnel details (CC: ldsimoes@emfa.gov.pt), to arrange accommodation for military personnel (Preferred: Hotel D. Dinis, due to garage availability)',
+          '8. Make a restaurant reservation (965 003 843). If NO contract is in place, request a restaurant following the procedure described in point 7',
+          '9. Request the cockpit key from Logistics',
+          '10. Request high-visibility vests from Logistics',
+          '11. Request a detachment communications Kit from Logistics: 1 MC mobile phone; 1 “Comms 1” Kit; 3 “Comms 2” radios; 1 aviation radio',
+          '12. Request the night operations Kit from Logistics, if required',
+          '13. Request vehicle(s) from Logistics for the operation',
+          '14. Check the oil, coolant, AdBlue and fuel levels of the vehicle(s)',
+          '15. Check the vehicle(s) logbook(s)',
+          '16. Confirm the Galp fleet card(s) in the vehicle(s)',
+          '17. Request a trailer and registration plate, if required',
+          '18. Contact the Director of Mirandela aerodrome (Sr. João Vinhais – 932657050) whenever entering or leaving the aerodrome, so that he can activate or deactivate the alarm',
+          '19. Contact CA (CCSD) (509434) before entering and after leaving the aerodrome',
+          '20. For all matters concerning the hangar, contact the President of the Mirandela Aeroclub (Sr. Edgar Vieira - 914170664)',
+          '21. Use the “SALTO” app to unlock doors at the aerodrome'
         ]
       },
       {
@@ -1510,14 +1514,16 @@ export const guideData: GuideSection[] = [
         type: 'checklist',
         content: [
           '1. UAV',
-          '2. GCS (Principal, Backup, EO Station, Server, VHF, UPS, Generator)',
-          '3. Sensor EO (Gimbal) ou Gimbal Dummy',
+          '2. Cockpit (Main GCS, Backup GCS, EO station, Server station, VHF radio, Internet Switch, Internet Router, UPS, Emergency Generator, Fire Extinguisher)',
+          '2. Mobile Cockpit (Main GCS, Backup GCS, EO station, Server station, VHF radio, Internet Switch, Internet Router, UPS, Main Power Station, Backup Power Station, Emergency Generator, Fire Extinguisher)',
+          '2. Portable Cockpit (Main GCS, Backup GCS, EO station, Server station, VHF radio, Internet Switch, Internet Router, UPS, Emergency Generator, Fire Extinguisher)',
+          '3. EO Sensor (Gimbal) / Gimbal Dummy',
           '4. AIS',
-          '5. Kit PRE (Comandos, Power, Comms, Starter, Extintor)',
-          '6. Antena STC',
-          '7. Antena Omni / Omni Amplificada',
-          '8. Estação Meteorológica',
-          '9. Iluminação de Pista (Noite)'
+          '5. PRE Kit (2x PRE Controllers, 2x Power supply boxes, 2x Communications boxes, Cabling, Power Station, Emergency Generator, Starter, Fire Extinguisher, First Aid Kit, High-visibility vest)',
+          '6. STC Antenna',
+          '7. Omni Antenna / Omni Amp',
+          '8. Weather Station',
+          '9. Runway Lighting (Tactical runway lighting Kit)'
         ]
       },
       {
@@ -1525,16 +1531,16 @@ export const guideData: GuideSection[] = [
         title: 'MINIMUM EQUIPMENT LIST (MEL)',
         type: 'table',
         content: {
-          headers: ['EQUIPMENT', 'TRQ', 'ISR', 'HO / TO'],
+          headers: ['FLIGHT', 'TRQ', 'ISR', 'HO / TO'],
           rows: [
             ['UAV', 'X', 'X', 'X'],
-            ['COCKPIT / PORTÁTIL', 'X', 'X', 'X2'],
-            ['SENSOR EO (GIMBAL)', {text: 'X', colSpan: 1, center: true}, 'X', 'X'],
-            ['GIMBAL DUMMY', 'X', '', ''],
-            ['KIT PRE', 'X', 'X', 'X'],
-            ['ANTENA STC', 'X', 'X', 'X2'],
-            ['ANTENA OMNI / OMNI AMP', 'X', 'X', 'X2'],
-            ['ESTAÇÃO METEOROLÓGICA', 'X', 'X', 'X']
+            ['COCKPIT / MOBILE COCKPIT / PORTABLE COCKPIT', 'X', 'X', 'X2'],
+            ['EO SENSOR (GIMBAL)', 'X (Gimbal or Dummy)', 'X', 'X'],
+            ['GIMBAL DUMMY', 'X (Gimbal or Dummy)', '', ''],
+            ['PRE KIT', 'X', 'X', 'X'],
+            ['STC', 'X', 'X', 'X2'],
+            ['OMNI / OMNI AMP', 'X', 'X', 'X2'],
+            ['WEATHER STATION', 'X', 'X', 'X']
           ]
         }
       },
@@ -1548,17 +1554,23 @@ export const guideData: GuideSection[] = [
             headers: ['#', 'System Component'],
             rows: [
               ['1', 'ONBOARD PC'],
-              ['2/3', 'EXTERNAL TO SERIAL CONVERTER 1/2'],
+              ['2', 'EXTERNAL TO SERIAL CONVERTER 1'],
+              ['3', 'EXTERNAL TO SERIAL CONVERTER 2'],
               ['4', 'ONBOARD ROUTER'],
               ['5', 'STORM COMM COMMUNICATION BOARD'],
-              ['6/7', 'ANTENNA OMNI / OMNI AMP'],
+              ['6', 'ANTENNA OMNI'],
+              ['7', 'OMNI AMP'],
               ['8', 'STORM COMM'],
               ['9', 'EMERGENCY RECOVERY'],
+              ['10', 'NOT IN USE 11'],
               ['11', 'ADSB'],
               ['12', 'TRANSPONDER COMMUNICATION'],
               ['13', 'LINK TO PC SERVER'],
-              ['14/15', 'LINK TO STORM COMM COMMUNICATOR'],
-              ['16', 'LINK TO LINK CONTROLLER']
+              ['14', 'LINK TO STORM COMM COMMUNICATOR'],
+              ['15', 'LINK TO STORM COMM COMMUNICATOR'],
+              ['16', 'LINK TO LINK CONTROLLER'],
+              ['17', 'NOT IN USE'],
+              ['18', 'NOT IN USE']
             ]
           }
         }
@@ -1615,19 +1627,21 @@ export const guideData: GuideSection[] = [
       },
       {
         id: 'hoto-voice',
-        title: 'VOICE COORDINATION',
+        title: 'VOICE COORDINATION BETWEEN COCKPITS',
         type: 'checklist',
         content: [
           '1. TIMERS ............................. SINCHRONIZE',
           '2. FLIGHT DATA ........................ SHARE AND REGISTER',
+          '--- COCKPITS READY FOR HO/TO ............... CONFIRM ---',
           '3. HANDOVER COCKPIT ................... DISCONNECT FROM UAV',
           '4. HANDOVER COCKPIT ................... INFORM "COMMUNICATION LOST"',
           '5. TAKEOVER COCKPIT ................... CONNECT ANTENA TO UAV',
           '6. TAKEOVER COCKPIT ................... CONFIRM CONNETED TO UAV',
           '7. TAKEOVER COCKPIT ................... UPDATE PARAMETERS',
           '8. TAKEOVER COCKPIT ................... APPLY FLIGHT DATA',
-          '9. SET HOME POINT @ "PRE" POSITION',
-          '10. DOWNLOAD NORMAL MISSION AS REQUIRED',
+          '9. TAKEOVER COCKPIT ................... SET HOME POINT @ "PRE" POSITION',
+          '10. TAKEOVER COCKPIT .................. EMERGENCY MISSION AS REQUIRED',
+          '11. TAKEOVER COCKPIT .................. DOWNLOAD NORMAL MISSION AS REQUIRED',
           '--- HANDOVER / TAKEOVER CONFIRMED ---',
           '• HANDOVER / TAKEOVER TIME ............ REGISTER',
           '• ADSB & ANTENNA SIGNAL ............... MONITOR',
@@ -1639,17 +1653,22 @@ export const guideData: GuideSection[] = [
         title: 'FLIGHT DATA (HO/TO)',
         type: 'table',
         content: {
-          headers: ['Parameter', 'Value (HO)', 'Value (TO)'],
+          headers: ['Parameter', 'HO', 'TO'],
           rows: [
-            ['SQUAWK & LOST LINK 7400', '', ''],
+            ['SQUAWK CODES & LOST LINK 7400', '', ''],
             ['SAFETY ALT\'S', '', ''],
             ['THROTTLE MIN', '', ''],
             ['CRUISE SPEED', '', ''],
             ['TIMEOUT 120s', '', ''],
-            ['QNH / mBar OFFSET', '', ''],
-            ['RADIUS / ALT GUIDED', '', ''],
+            ['QNH', '', ''],
+            ['mBar OFFSET', '', ''],
+            ['MISSION ALT OFFSET', '', ''],
+            ['RADIUS', '', ''],
+            ['ALT GUIDED', '', ''],
             ['FLY HOME ALT AMSL', '', ''],
-            ['FUEL QTY / AUTONOMY', '', '']
+            ['INITIAL HOME ALT', '', ''],
+            ['FUEL QUANTITY & AUTONOMY FOR MISSION', '', ''],
+            ['HANDOVER / TAKEOVER TIME', '', '']
           ]
         }
       }
@@ -1665,12 +1684,17 @@ export const guideData: GuideSection[] = [
         title: 'AERODROMO MILITAR CONTROLADO',
         type: 'checklist',
         content: [
-          'NOTE: Manter a calma. Passar info Curta, Clara e Concisa.',
-          '1. Informar a TWR por rádio (O quê? Quando? Onde?)',
-          '2. Informar OFOPS (502 985 / 590 874)',
-          '3. Deslocação até ao local com EMA (coord. com chefe socorro)',
-          '4. Preservar o local do incidente (EPR:EMA)',
-          '5. Reporte DIVOC no sistema SIPA'
+          'NOTE: Manter a calma. Passar a informação de uma maneira Curta, Clara e Concisa.',
+          '1. Informar a TWR por rádio (que por sua vez aciona o SPA): O quê? Quando? Onde? Outros elementos julgados úteis.\n   Ex: "Crash do SPOOK02 contra uma carrinha na interseção do TWY H com o TWY F, há cerca de 1 minuto atrás."',
+          '2. Informar OFOPS / CMDT ESQ.;',
+          '3. Informar OPS CA;',
+          '4. Informar EITA;',
+          '5. Informar CRC;',
+          '6. Informar MIP, se for missão no âmbito do interesse público;',
+          '7. Deslocação até ao local com EMA, coordenada com chefe de socorro;',
+          '8. Preservar o local do incidente (EPR:EMA);',
+          '9. Informar GPA CFMTFA;',
+          '10. Efetua o reporte através do preenchimento da Divulgação Inicial de Ocorrência (DIVOC), no Sistema Integrado de Prevenção de Acidentes (SIPA). E relatório da Autoridade Aeronáutica Nacional (AAN).'
         ]
       },
       {
@@ -1678,28 +1702,57 @@ export const guideData: GuideSection[] = [
         title: 'AERODROMO MILITAR NÃO CONTROLADO',
         type: 'checklist',
         content: [
-          '1. Informar o CCSD (LPOT: 502 033 / 263 740 147)',
-          '2. Informar LISBOA INF. (509 335 / 590 710)',
-          '3. Informar OFOPS (502 985 / 590 874)',
-          '4. Coordenar canal rádio para busca (1 rádio por viatura)',
-          '5. Deslocação até ao local com EMA, seguindo CCSD',
-          '6. Preservar o local do incidente',
-          '7. Reporte DIVOC no sistema SIPA'
+          'NOTE: Manter a calma. Passar a informação de uma maneira Curta, Clara e Concisa. (R73C)',
+          '1. Informar o CCSD, que irá informar a GNR se queda fora do aeródromo e acionar outros meios externos se necessário: O quê? Quando? Onde? Outros elementos julgados úteis.\n   Ex: "Crash do SPRTN67, na localidade X, a Este do aeródromo perto de uma área de painéis solares, nas coordenadas LAT XXX e LON XXX, há cerca de 5 min, a prosseguir para o local (se dentro do aeródromo) / para o ponto de encontro (se fora do aeródromo)".',
+          '2. Informar OFOPS / CMDT ESQ.;',
+          '3. Informar OPS CA;',
+          '4. Informar EITA;',
+          '5. Informar CRC;',
+          '6. Informar MIP, se for missão no âmbito do interesse público;',
+          '7. Coordenar canal rádio a utilizar na busca (1 rádio por viatura);',
+          '8. Deslocação até ao local com EMA, seguindo CCSD;',
+          '9. Preservar o local do incidente (EPR:EMA);',
+          '10. Informar GPA CFMTFA;',
+          '11. Efetua o reporte através do preenchimento da Divulgação Inicial de Ocorrência (DIVOC), no Sistema Integrado de Prevenção de Acidentes (SIPA). E relatório da Autoridade Aeronáutica Nacional (AAN).'
         ]
       },
       {
         id: 'crp-civil',
-        title: 'PROXIMIDADES CIVIL / LONGE AERODROMO',
+        title: 'PROXIMIDADES DE AERODROMO CIVIL ou LONGE DE AERODROMO',
         type: 'checklist',
         content: [
-          '1. Informar Forças Segurança Locais (GNR/PSP)',
-          '2. Informar frequência local',
-          '3. Informar LISBOA INF (509 335 / 590 710)',
-          '4. Informar OFOPS (502 985 / 590 874)',
-          '5. Deslocação ao local com EMA (coord. chefe socorro)',
-          '6. Preservar o local do incidente',
-          '7. Reporte DIVOC no sistema SIPA'
+          'NOTE: Manter a calma. Passar a informação de uma maneira Curta, Clara e Concisa.',
+          '1. Se ocorrência fora do aeródromo em que estamos a operar, informar as Forças Segurança do Local do Crash: O quê? Quando? Onde? (utilizar última coordenada que aparece na GCS) Outros elementos julgados úteis.\n   Ex: "Fala o TEN XX, da FAP. Estávamos a operar um drone no aeródromo de Mirandela e ele caiu perto da localidade X, nas coordenadas LAT XXX e LON XXX, há cerca de 10 minutos. O drone pesa cerca de 40 kg e levava X Litros de gasolina."',
+          '2. Informar frequência local;',
+          '3. Informar OFOPS / CMDT ESQ.;',
+          '4. Informar OPS CA;',
+          '5. Informar EITA;',
+          '6. Informar CRC;',
+          '7. Informar MIP, se for missão no âmbito do interesse público;',
+          '8. Deslocação até ao local com EMA, coordenada, se aplicável, com chefe de socorro;',
+          '9. Preservar o local do incidente (EPR:EMA);',
+          '10. Informar GPA CFMTFA;',
+          '11. Efetua o reporte através do preenchimento da Divulgação Inicial de Ocorrência (DIVOC), no Sistema Integrado de Prevenção de Acidentes (SIPA). E relatório da Autoridade Aeronáutica Nacional (AAN).'
         ]
+      },
+      {
+        id: 'crp-contacts',
+        title: 'LISTA DE CONTACTOS (CRP)',
+        type: 'table',
+        content: {
+          headers: ['Entidade', 'Contactos'],
+          rows: [
+            ['CMDT ESQ.', '502 991 / 590 920'],
+            ['OFOPS', '502 985 / 590 874'],
+            ['OPS CA', '529 305'],
+            ['MIP (Missões de Interesse Público)', '529 048 / 529 047 / 529 069'],
+            ['EITA (Esquadrilha Independente de Tráfego Aéreo)', '509 335 / 590 710'],
+            ['CRC (Centro de Relato e Controlo)', '529 052'],
+            ['GPA (Gabinete de Prevenção de Acidentes)', '502 015 / 502 016'],
+            ['CCSD (LPOT)', '502 033 / 502 112 / 263 740 147'],
+            ['Mecânico de Linha', '910 708 456']
+          ]
+        }
       }
     ]
   },

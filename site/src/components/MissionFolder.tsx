@@ -1,5 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { calculateIts, getApprovalLevel } from '../data/ormConfig';
+import {
+  calculateIts,
+  getApprovalLevel,
+  ormMatrixCategories,
+  specialFactorsConfig,
+  OrmRiskTier,
+  ApprovalRank
+} from '../data/ormConfig';
 // @ts-ignore
 import html2pdf from 'html2pdf.js';
 
@@ -56,7 +63,7 @@ export default function MissionFolder({
     return saved ? JSON.parse(saved) : {
       re: '',
       missionName: '',
-      folderNum: 'OP26021',
+      folderNum: 'OP261001',
       logbook: '',
       mgoQuali: '',
       date: new Date().toISOString().split('T')[0],
@@ -87,6 +94,7 @@ export default function MissionFolder({
       onstationStart: '',
       onstationEnd: '',
       mcSignature: '',
+      ormSignature: '',
       crewCount: ''
     };
   });
@@ -122,13 +130,16 @@ export default function MissionFolder({
     };
   });
 
-  // ORM State
-  const [ormSelections, setOrmSelections] = useState<{ [key: string]: any }>(() => {
-    const saved = localStorage.getItem('mf_orm_selections');
-    return saved ? JSON.parse(saved) : {
-      personal_punct_pax: '0',
-      personal_recurr_pax: '0'
-    };
+  // ORM State (OP261001)
+  const [ormSelections, setOrmSelections] = useState<{ [rowId: string]: OrmRiskTier }>(() => {
+    const saved = localStorage.getItem('mf_orm_selections_v2');
+    return saved ? JSON.parse(saved) : {};
+  });
+
+  // Special Factors State (OP261001)
+  const [specialFactors, setSpecialFactors] = useState<{ [id: string]: 'coa' | 'doa' | 'tgen' }>(() => {
+    const saved = localStorage.getItem('mf_special_factors');
+    return saved ? JSON.parse(saved) : {};
   });
 
   // ITS State
@@ -161,8 +172,12 @@ export default function MissionFolder({
   }, [briefings]);
 
   useEffect(() => {
-    localStorage.setItem('mf_orm_selections', JSON.stringify(ormSelections));
+    localStorage.setItem('mf_orm_selections_v2', JSON.stringify(ormSelections));
   }, [ormSelections]);
+
+  useEffect(() => {
+    localStorage.setItem('mf_special_factors', JSON.stringify(specialFactors));
+  }, [specialFactors]);
 
   useEffect(() => {
     localStorage.setItem('mf_its_input', JSON.stringify(itsInput));
@@ -251,15 +266,15 @@ export default function MissionFolder({
   // Auto-calculated ITS
   const itsResult = calculateIts(parseFloat(itsInput.temp), parseFloat(itsInput.humidity));
 
-  // Determine ITS ORM score
+  // Determine ITS ORM score (OP261001: C = Low 3, D = High 5)
   useEffect(() => {
     if (itsResult.zone) {
       setOrmSelections(prev => {
         const next = { ...prev };
         if (itsResult.zone === 'CAUTION') {
-          next['its'] = 'c';
+          next['its'] = 'low';
         } else if (itsResult.zone === 'DANGER') {
-          next['its'] = 'd';
+          next['its'] = 'high';
         } else {
           delete next['its'];
         }
@@ -297,14 +312,19 @@ export default function MissionFolder({
 
   const xwindResult = calculateCrosswindValue();
 
+  // OP261001 Xwind: >= 5kts (Low 3) / >= 7kts (Med 4) / >= 9kts (High 5) / >= 10kts aircraft limit (Extreme TGEN CA)
   useEffect(() => {
     if (xwindResult !== null) {
       setOrmSelections(prev => {
         const next = { ...prev };
-        if (xwindResult >= 7) {
-          next['xwind'] = 'xw_7';
+        if (xwindResult >= 10) {
+          next['xwind'] = 'extreme';
+        } else if (xwindResult >= 9) {
+          next['xwind'] = 'high';
+        } else if (xwindResult >= 7) {
+          next['xwind'] = 'med';
         } else if (xwindResult >= 5) {
-          next['xwind'] = 'xw_5';
+          next['xwind'] = 'low';
         } else {
           delete next['xwind'];
         }
@@ -387,103 +407,57 @@ export default function MissionFolder({
     }
   }, [isGeneratingPdf]);
 
-  // ORM calculation
-  const calculateOrmScore = () => {
-    let score = 0;
-    
-    // Operational
-    if (ormSelections['type'] === 'isr') score += 4;
-    else if (ormSelections['type'] === 'trq_i') score += 3;
-    else if (ormSelections['type'] === 'mnt_accept') score += 6;
-    else if (ormSelections['type'] === 'tru') score += 2;
-    if (ormSelections['strg']) score += 3;
-    if (ormSelections['ho']) score += 3;
-    if (ormSelections['nf']) score += 4;
-
-    // Human
-    if (ormSelections['out_sh'] === 'week') score += 3;
-    else if (ormSelections['out_sh'] === 'wknd') score += 5;
-    
-    const punctPax = parseInt(ormSelections['personal_punct_pax'] || '0') || 0;
-    const recurrPax = parseInt(ormSelections['personal_recurr_pax'] || '0') || 0;
-    score += 2 * punctPax;
-    score += 4 * recurrPax;
-    
-    if (ormSelections['cr']) score += 60;
-    if (ormSelections['pl_ch']) score += 4;
-    if (ormSelections['eet']) score += 2;
-    
-    if (ormSelections['unexp_pri']) score += 3;
-    if (ormSelections['unexp_pre']) score += 6;
-    
-    if (ormSelections['no_fly_pri']) score += 2;
-    if (ormSelections['no_fly_pre']) score += 4;
-    
-    if (ormSelections['event'] === '2nd') score += 2;
-    else if (ormSelections['event'] === '3rd_more') score += 4;
-    
-    if (ormSelections['detached'] === 'det_5') score += 3;
-    else if (ormSelections['detached'] === 'det_8') score += 6;
-
-    // Material
-    if (ormSelections['rwy_l']) score += 4;
-    if (ormSelections['rwy_w']) score += 4;
-    if (ormSelections['fod']) score += 4;
-    if (ormSelections['bkp_sys']) score += 38;
-
-    // Environmental
-    if (ormSelections['xwind'] === 'xw_5') score += 3;
-    else if (ormSelections['xwind'] === 'xw_7') score += 6;
-    
-    if (ormSelections['iat_to'] === 'temp_lo') score += 3;
-    else if (ormSelections['iat_to'] === 'temp_hi') score += 3;
-    
-    if (ormSelections['its'] === 'c') score += 6;
-    else if (ormSelections['its'] === 'd') score += 9;
-    
-    if (ormSelections['rain_prob'] === 'rain_2') score += 3;
-    else if (ormSelections['rain_prob'] === 'rain_5') score += 6;
-    
-    if (ormSelections['rwy_wet']) score += 3;
-    if (ormSelections['enroute_temp']) score += 2;
-    if (ormSelections['enroute_wind']) score += 2;
-    
-    if (ormSelections['over_populated'] === 'low_density') score += 2;
-    else if (ormSelections['over_populated'] === 'high_density') score += 5;
-
-    return score;
+  // ORM calculation (OP261001)
+  const getRowScore = (rowId: string, low?: number, med?: number, high?: number): number => {
+    const sel = ormSelections[rowId];
+    if (sel === 'low' && low !== undefined) return low;
+    if (sel === 'med' && med !== undefined) return med;
+    if (sel === 'high' && high !== undefined) return high;
+    return 0;
   };
 
-  const ormScore = calculateOrmScore();
-  const approval = getApprovalLevel(ormScore);
-
-  // Toggle Checkbox
-  const toggleCheckbox = (id: string) => {
-    setOrmSelections(prev => ({
-      ...prev,
-      [id]: !prev[id]
-    }));
+  const getCategorySubtotal = (catId: string): number => {
+    const cat = ormMatrixCategories.find(c => c.id === catId);
+    if (!cat) return 0;
+    return cat.rows.reduce((sum, r) => sum + getRowScore(r.id, r.low, r.med, r.high), 0);
   };
 
-  // Select Radio option
-  const selectRadio = (id: string, optId: string) => {
-    if (id === 'its') return; // ITS is auto calculated
+  const ormScore = ormMatrixCategories.reduce((sum, cat) => sum + getCategorySubtotal(cat.id), 0);
+  const extremeCount = Object.values(ormSelections).filter(v => v === 'extreme').length;
+  const hasExtreme = extremeCount > 0;
+
+  const minSpecialRank: ApprovalRank = Object.values(specialFactors).reduce<ApprovalRank>((maxRank, val) => {
+    const r: ApprovalRank = val === 'tgen' ? 5 : val === 'doa' ? 4 : val === 'coa' ? 3 : 0;
+    return (r > maxRank ? r : maxRank) as ApprovalRank;
+  }, 0);
+
+  const approval = getApprovalLevel(ormScore, hasExtreme, minSpecialRank);
+
+  // Select ORM Tier cell (toggle off if clicking the same tier)
+  const selectOrmTier = (rowId: string, tier: OrmRiskTier, isAuto?: boolean) => {
+    if (isAuto) return;
     setOrmSelections(prev => {
       const next = { ...prev };
-      if (next[id] === optId) {
-        delete next[id]; // De-select if already selected
+      if (next[rowId] === tier) {
+        delete next[rowId];
       } else {
-        next[id] = optId; // Select otherwise
+        next[rowId] = tier;
       }
       return next;
     });
   };
 
-  const isSelected = (id: string, optId?: string) => {
-    if (optId) {
-      return ormSelections[id] === optId;
-    }
-    return !!ormSelections[id];
+  // Select Special Factor tier
+  const selectSpecialFactor = (id: string, tier: 'coa' | 'doa' | 'tgen') => {
+    setSpecialFactors(prev => {
+      const next = { ...prev };
+      if (next[id] === tier) {
+        delete next[id];
+      } else {
+        next[id] = tier;
+      }
+      return next;
+    });
   };
 
   // Dynamic row managers
@@ -577,11 +551,11 @@ export default function MissionFolder({
               <div className="col">ALTs: <input type="text" value={general.alts} onChange={e => setGeneral({...general, alts: e.target.value})} /></div>
             </div>
             <div className="input-row">
-              <div className="col">INIT ALT: <input type="text" value={general.initAlt} onChange={e => setGeneral({...general, initAlt: e.target.value})} /></div>
+              <div className="col">IAT (ºC): <input type="text" value={general.iat} onChange={e => setGeneral({...general, iat: e.target.value})} /></div>
               <div className="col">IND FUEL: <input type="text" value={general.indFuel} onChange={e => setGeneral({...general, indFuel: e.target.value})} /></div>
+              <div className="col">INIT ALT: <input type="text" value={general.initAlt} onChange={e => setGeneral({...general, initAlt: e.target.value})} /></div>
               <div className="col">QNH (hPa): <input type="text" value={general.qnh} onChange={e => setGeneral({...general, qnh: e.target.value})} /></div>
               <div className="col">[mBar]Offset: <input type="text" value={general.mbarOffset} onChange={e => setGeneral({...general, mbarOffset: e.target.value})} /></div>
-              <div className="col">IAT (ºC): <input type="text" value={general.iat} onChange={e => setGeneral({...general, iat: e.target.value})} /></div>
             </div>
             <div className="input-row">
               <div className="col">RPM M: <input type="text" value={general.rpmM} onChange={e => setGeneral({...general, rpmM: e.target.value})} /></div>
@@ -631,8 +605,8 @@ export default function MissionFolder({
 
             <div style={{ flex: '0.8', border: '1px solid var(--border-color)', padding: '10px', borderRadius: '4px', backgroundColor: approval.bg }}>
               <span style={{ fontSize: '0.75em', fontWeight: 'bold', display: 'block', marginBottom: '5px' }}>ORM MATRIX RESULT:</span>
-              <div style={{ fontSize: '1.2em', fontWeight: 'bold', color: approval.color }}>
-                {ormScore} - {approval.level}
+              <div style={{ fontSize: '1.15em', fontWeight: 'bold', color: approval.color }}>
+                {ormScore}{hasExtreme ? ` (+${extremeCount} Extreme)` : ''} - {approval.level}
               </div>
             </div>
           </div>
@@ -1013,493 +987,312 @@ export default function MissionFolder({
 
         {/* PAGE 4 */}
         <div className="print-page page-4">
-          <div style={{ display: 'flex', gap: '20px' }}>
-            {/* ORM MATRIX TABLE */}
-            <div style={{ flex: '1.2' }}>
-              <h3 style={{ margin: '0 0 10px 0', borderBottom: '2px solid black' }}>ORM MATRIX</h3>
-              
-              <table className="orm-grid-styled-table">
+          <div style={{ display: 'flex', gap: '15px' }}>
+            {/* ORM MATRIX TABLE (OP261001) */}
+            <div style={{ flex: '1.55' }}>
+              <h3 style={{ margin: '0 0 6px 0', borderBottom: '2px solid black', fontSize: '1em' }}>
+                OPERATIONAL RISK MANAGEMENT (OP261001)
+              </h3>
+
+              <table className="orm-grid-styled-table" style={{ fontSize: '0.74em', marginTop: '4px' }}>
+                <thead>
+                  <tr>
+                    <th style={{ backgroundColor: '#ffffff', color: '#000', textAlign: 'center', fontWeight: 'bold' }}>Risk Levels</th>
+                    <th style={{ backgroundColor: '#00b050', color: '#000', textAlign: 'center', width: '44px' }}>Low</th>
+                    <th style={{ backgroundColor: '#ffff00', color: '#000', textAlign: 'center', width: '44px' }}>Med</th>
+                    <th style={{ backgroundColor: '#ffc000', color: '#000', textAlign: 'center', width: '44px' }}>High</th>
+                    <th style={{ backgroundColor: '#ff0000', color: '#000', textAlign: 'center', width: '62px' }}>Extreme</th>
+                    <th style={{ backgroundColor: '#eceff1', color: '#000', textAlign: 'center', width: '48px' }}>Soma</th>
+                  </tr>
+                </thead>
                 <tbody>
-                  {/* Operational Section */}
-                  <tr>
-                    <td colSpan={5} className="group-header" style={{ backgroundColor: '#d32f2f' }}>Operational</td>
-                  </tr>
-                  <tr>
-                    <td rowSpan={2} className="row-header align-middle">Type</td>
-                    <td className={`clickable ${isSelected('type', 'isr') ? 'selected-cell' : ''}`} onClick={() => selectRadio('type', 'isr')}>
-                      {isSelected('type', 'isr') && '✓ '}ISR
+                  {ormMatrixCategories.map(cat => {
+                    const catSubtotal = getCategorySubtotal(cat.id);
+                    return (
+                      <React.Fragment key={cat.id}>
+                        <tr>
+                          <td colSpan={5} style={{ backgroundColor: '#cfd8dc', color: '#000', fontWeight: 'bold', padding: '3px 6px' }}>
+                            {cat.title}
+                          </td>
+                          <td className="center bold" style={{ backgroundColor: '#eceff1', color: '#000' }}>
+                            {catSubtotal}
+                          </td>
+                        </tr>
+                        {cat.rows.map(row => {
+                          const sel = ormSelections[row.id];
+                          const rowScore = getRowScore(row.id, row.low, row.med, row.high);
+                          const isAuto = !!row.autoCalculated;
+                          return (
+                            <tr key={row.id}>
+                              <td style={{ fontWeight: 'bold', padding: '3px 5px', lineHeight: 1.2 }}>{row.label}</td>
+                              <td
+                                className={`center bold ${row.low !== undefined && !isAuto ? 'clickable' : ''} ${sel === 'low' ? 'selected-cell' : ''}`}
+                                style={{ pointerEvents: isAuto ? 'none' : 'auto', opacity: row.low === undefined ? 0.35 : 1 }}
+                                onClick={() => row.low !== undefined && selectOrmTier(row.id, 'low', isAuto)}
+                              >
+                                {row.low !== undefined ? (sel === 'low' ? `✓ ${row.low}` : row.low) : ''}
+                              </td>
+                              <td
+                                className={`center bold ${row.med !== undefined && !isAuto ? 'clickable' : ''} ${sel === 'med' ? 'selected-cell' : ''}`}
+                                style={{ pointerEvents: isAuto ? 'none' : 'auto', opacity: row.med === undefined ? 0.35 : 1 }}
+                                onClick={() => row.med !== undefined && selectOrmTier(row.id, 'med', isAuto)}
+                              >
+                                {row.med !== undefined ? (sel === 'med' ? `✓ ${row.med}` : row.med) : ''}
+                              </td>
+                              <td
+                                className={`center bold ${row.high !== undefined && !isAuto ? 'clickable' : ''} ${sel === 'high' ? 'selected-cell' : ''}`}
+                                style={{ pointerEvents: isAuto ? 'none' : 'auto', opacity: row.high === undefined ? 0.35 : 1 }}
+                                onClick={() => row.high !== undefined && selectOrmTier(row.id, 'high', isAuto)}
+                              >
+                                {row.high !== undefined ? (sel === 'high' ? `✓ ${row.high}` : row.high) : ''}
+                              </td>
+                              <td
+                                className={`center bold ${row.extreme && !isAuto ? 'clickable' : ''} ${sel === 'extreme' ? 'selected-cell' : ''}`}
+                                style={{
+                                  pointerEvents: isAuto ? 'none' : 'auto',
+                                  opacity: !row.extreme ? 0.35 : 1,
+                                  backgroundColor: sel === 'extreme' ? '#ffcdd2' : undefined,
+                                  color: sel === 'extreme' ? '#b71c1c' : undefined,
+                                  fontSize: '0.88em'
+                                }}
+                                onClick={() => row.extreme && selectOrmTier(row.id, 'extreme', isAuto)}
+                              >
+                                {row.extreme ? (sel === 'extreme' ? '✓ TGEN CA' : 'TGEN CA') : ''}
+                              </td>
+                              <td className="center bold" style={{ color: sel === 'extreme' ? '#c62828' : undefined }}>
+                                {sel === 'extreme' ? 'EXT' : (rowScore > 0 ? rowScore : '')}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </React.Fragment>
+                    );
+                  })}
+                  <tr style={{ backgroundColor: '#f5f5f5', fontWeight: 'bold' }}>
+                    <td style={{ padding: '4px 6px' }}>MAX SUM Low = 40; Medium = 60; High = 100</td>
+                    <td className="center">40</td>
+                    <td className="center">60</td>
+                    <td className="center">100</td>
+                    <td className="center">TGEN CA</td>
+                    <td className="center bold" style={{ fontSize: '1.15em', backgroundColor: approval.bg, color: approval.color }}>
+                      {ormScore}
                     </td>
-                    <td className={`clickable center bold ${isSelected('type', 'isr') ? 'selected-cell' : ''}`} onClick={() => selectRadio('type', 'isr')}>4</td>
-                    <td className={`clickable ${isSelected('type', 'trq_i') ? 'selected-cell' : ''}`} onClick={() => selectRadio('type', 'trq_i')}>
-                      {isSelected('type', 'trq_i') && '✓ '}TRQ/I
-                    </td>
-                    <td className={`clickable center bold ${isSelected('type', 'trq_i') ? 'selected-cell' : ''}`} onClick={() => selectRadio('type', 'trq_i')}>3</td>
-                  </tr>
-                  <tr>
-                    <td className={`clickable ${isSelected('type', 'mnt_accept') ? 'selected-cell' : ''}`} onClick={() => selectRadio('type', 'mnt_accept')}>
-                      {isSelected('type', 'mnt_accept') && '✓ '}MNT/Accept.
-                    </td>
-                    <td className={`clickable center bold ${isSelected('type', 'mnt_accept') ? 'selected-cell' : ''}`} onClick={() => selectRadio('type', 'mnt_accept')}>6</td>
-                    <td className={`clickable ${isSelected('type', 'tru') ? 'selected-cell' : ''}`} onClick={() => selectRadio('type', 'tru')}>
-                      {isSelected('type', 'tru') && '✓ '}TRU
-                    </td>
-                    <td className={`clickable center bold ${isSelected('type', 'tru') ? 'selected-cell' : ''}`} onClick={() => selectRadio('type', 'tru')}>2</td>
-                  </tr>
-                  <tr>
-                    <td className="row-header">Strg</td>
-                    <td colSpan={3}></td>
-                    <td className={`clickable center bold ${isSelected('strg') ? 'selected-cell' : ''}`} onClick={() => toggleCheckbox('strg')}>
-                      {isSelected('strg') ? '✓ 3' : '3'}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="row-header">H/O</td>
-                    <td colSpan={3}></td>
-                    <td className={`clickable center bold ${isSelected('ho') ? 'selected-cell' : ''}`} onClick={() => toggleCheckbox('ho')}>
-                      {isSelected('ho') ? '✓ 3' : '3'}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="row-header">NF</td>
-                    <td colSpan={3}></td>
-                    <td className={`clickable center bold ${isSelected('nf') ? 'selected-cell' : ''}`} onClick={() => toggleCheckbox('nf')}>
-                      {isSelected('nf') ? '✓ 4' : '4'}
-                    </td>
-                  </tr>
-
-                  {/* Human Section */}
-                  <tr>
-                    <td colSpan={5} className="group-header" style={{ backgroundColor: '#1976d2' }}>Human</td>
-                  </tr>
-                  <tr>
-                    <td className="row-header">Out/SH</td>
-                    <td className={`clickable ${isSelected('out_sh', 'week') ? 'selected-cell' : ''}`} onClick={() => selectRadio('out_sh', 'week')}>
-                      {isSelected('out_sh', 'week') && '✓ '}Week
-                    </td>
-                    <td className={`clickable center bold ${isSelected('out_sh', 'week') ? 'selected-cell' : ''}`} onClick={() => selectRadio('out_sh', 'week')}>3</td>
-                    <td className={`clickable ${isSelected('out_sh', 'wknd') ? 'selected-cell' : ''}`} onClick={() => selectRadio('out_sh', 'wknd')}>
-                      {isSelected('out_sh', 'wknd') && '✓ '}WKND.
-                    </td>
-                    <td className={`clickable center bold ${isSelected('out_sh', 'wknd') ? 'selected-cell' : ''}`} onClick={() => selectRadio('out_sh', 'wknd')}>5</td>
-                  </tr>
-                  <tr>
-                    <td className="row-header">Personal</td>
-                    <td 
-                      className={`clickable ${parseInt(ormSelections['personal_punct_pax'] || '0') > 0 ? 'selected-cell' : ''}`}
-                      onClick={() => {
-                        const current = parseInt(ormSelections['personal_punct_pax'] || '0');
-                        setOrmSelections(prev => ({
-                          ...prev,
-                          personal_punct_pax: current > 0 ? '0' : '1'
-                        }));
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '5px' }}>
-                        <span>Punct. (2x)</span>
-                        <input 
-                          type="number" 
-                          min="0" 
-                          style={{ width: '45px', padding: '1px', border: '1px solid #ccc', borderRadius: '3px', textAlign: 'center', fontWeight: 'bold' }} 
-                          value={ormSelections['personal_punct_pax'] || '0'} 
-                          onClick={e => e.stopPropagation()}
-                          onChange={e => setOrmSelections(prev => ({
-                            ...prev,
-                            personal_punct_pax: e.target.value
-                          }))}
-                        />
-                      </div>
-                    </td>
-                    <td 
-                      className={`clickable center bold ${parseInt(ormSelections['personal_punct_pax'] || '0') > 0 ? 'selected-cell' : ''}`}
-                      onClick={() => {
-                        const current = parseInt(ormSelections['personal_punct_pax'] || '0');
-                        setOrmSelections(prev => ({
-                          ...prev,
-                          personal_punct_pax: current > 0 ? '0' : '1'
-                        }));
-                      }}
-                    >
-                      {parseInt(ormSelections['personal_punct_pax'] || '0') > 0 ? 2 * (parseInt(ormSelections['personal_punct_pax']) || 0) : '0'}
-                    </td>
-                    <td 
-                      className={`clickable ${parseInt(ormSelections['personal_recurr_pax'] || '0') > 0 ? 'selected-cell' : ''}`}
-                      onClick={() => {
-                        const current = parseInt(ormSelections['personal_recurr_pax'] || '0');
-                        setOrmSelections(prev => ({
-                          ...prev,
-                          personal_recurr_pax: current > 0 ? '0' : '1'
-                        }));
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '5px' }}>
-                        <span>Recurr. (4x)</span>
-                        <input 
-                          type="number" 
-                          min="0" 
-                          style={{ width: '45px', padding: '1px', border: '1px solid #ccc', borderRadius: '3px', textAlign: 'center', fontWeight: 'bold' }} 
-                          value={ormSelections['personal_recurr_pax'] || '0'} 
-                          onClick={e => e.stopPropagation()}
-                          onChange={e => setOrmSelections(prev => ({
-                            ...prev,
-                            personal_recurr_pax: e.target.value
-                          }))}
-                        />
-                      </div>
-                    </td>
-                    <td 
-                      className={`clickable center bold ${parseInt(ormSelections['personal_recurr_pax'] || '0') > 0 ? 'selected-cell' : ''}`}
-                      onClick={() => {
-                        const current = parseInt(ormSelections['personal_recurr_pax'] || '0');
-                        setOrmSelections(prev => ({
-                          ...prev,
-                          personal_recurr_pax: current > 0 ? '0' : '1'
-                        }));
-                      }}
-                    >
-                      {parseInt(ormSelections['personal_recurr_pax'] || '0') > 0 ? 4 * (parseInt(ormSelections['personal_recurr_pax']) || 0) : '0'}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="row-header">CR</td>
-                    <td colSpan={2}></td>
-                    <td className="center font-small">≥ 8 &lt; 12</td>
-                    <td className={`clickable center bold ${isSelected('cr') ? 'selected-cell' : ''}`} onClick={() => toggleCheckbox('cr')}>
-                      {isSelected('cr') ? '✓ 60' : '60'}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="row-header">Pl Ch</td>
-                    <td colSpan={3}></td>
-                    <td className={`clickable center bold ${isSelected('pl_ch') ? 'selected-cell' : ''}`} onClick={() => toggleCheckbox('pl_ch')}>
-                      {isSelected('pl_ch') ? '✓ 4' : '4'}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="row-header">EET</td>
-                    <td colSpan={2}></td>
-                    <td className="center font-small">+5hr</td>
-                    <td className={`clickable center bold ${isSelected('eet') ? 'selected-cell' : ''}`} onClick={() => toggleCheckbox('eet')}>
-                      {isSelected('eet') ? '✓ 2' : '2'}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="row-header">Unexp</td>
-                    <td className={`clickable ${ormSelections['unexp_pri'] ? 'selected-cell' : ''}`} onClick={() => toggleCheckbox('unexp_pri')}>
-                      {ormSelections['unexp_pri'] && '✓ '}PRI
-                    </td>
-                    <td className={`clickable center bold ${ormSelections['unexp_pri'] ? 'selected-cell' : ''}`} onClick={() => toggleCheckbox('unexp_pri')}>3</td>
-                    <td className={`clickable ${ormSelections['unexp_pre'] ? 'selected-cell' : ''}`} onClick={() => toggleCheckbox('unexp_pre')}>
-                      {ormSelections['unexp_pre'] && '✓ '}PRE
-                    </td>
-                    <td className={`clickable center bold ${ormSelections['unexp_pre'] ? 'selected-cell' : ''}`} onClick={() => toggleCheckbox('unexp_pre')}>6</td>
-                  </tr>
-                  <tr>
-                    <td className="row-header">No Fly</td>
-                    <td className={`clickable ${ormSelections['no_fly_pri'] ? 'selected-cell' : ''}`} onClick={() => toggleCheckbox('no_fly_pri')}>
-                      {ormSelections['no_fly_pri'] && '✓ '}&gt; 30 PRI
-                    </td>
-                    <td className={`clickable center bold ${ormSelections['no_fly_pri'] ? 'selected-cell' : ''}`} onClick={() => toggleCheckbox('no_fly_pri')}>2</td>
-                    <td className={`clickable ${ormSelections['no_fly_pre'] ? 'selected-cell' : ''}`} onClick={() => toggleCheckbox('no_fly_pre')}>
-                      {ormSelections['no_fly_pre'] && '✓ '}&gt; 10 PRE
-                    </td>
-                    <td className={`clickable center bold ${ormSelections['no_fly_pre'] ? 'selected-cell' : ''}`} onClick={() => toggleCheckbox('no_fly_pre')}>4</td>
-                  </tr>
-                  <tr>
-                    <td className="row-header">Event</td>
-                    <td className={`clickable ${isSelected('event', '2nd') ? 'selected-cell' : ''}`} onClick={() => selectRadio('event', '2nd')}>
-                      {isSelected('event', '2nd') && '✓ '}2nd
-                    </td>
-                    <td className={`clickable center bold ${isSelected('event', '2nd') ? 'selected-cell' : ''}`} onClick={() => selectRadio('event', '2nd')}>2</td>
-                    <td className={`clickable ${isSelected('event', '3rd_more') ? 'selected-cell' : ''}`} onClick={() => selectRadio('event', '3rd_more')}>
-                      {isSelected('event', '3rd_more') && '✓ '}3rd or more
-                    </td>
-                    <td className={`clickable center bold ${isSelected('event', '3rd_more') ? 'selected-cell' : ''}`} onClick={() => selectRadio('event', '3rd_more')}>4</td>
-                  </tr>
-                  <tr>
-                    <td className="row-header">Detached</td>
-                    <td className={`clickable ${isSelected('detached', 'det_5') ? 'selected-cell' : ''}`} onClick={() => selectRadio('detached', 'det_5')}>
-                      {isSelected('detached', 'det_5') && '✓ '}≥ 5
-                    </td>
-                    <td className={`clickable center bold ${isSelected('detached', 'det_5') ? 'selected-cell' : ''}`} onClick={() => selectRadio('detached', 'det_5')}>3</td>
-                    <td className={`clickable ${isSelected('detached', 'det_8') ? 'selected-cell' : ''}`} onClick={() => selectRadio('detached', 'det_8')}>
-                      {isSelected('detached', 'det_8') && '✓ '}≥ 8
-                    </td>
-                    <td className={`clickable center bold ${isSelected('detached', 'det_8') ? 'selected-cell' : ''}`} onClick={() => selectRadio('detached', 'det_8')}>6</td>
-                  </tr>
-
-                  {/* Material Section */}
-                  <tr>
-                    <td colSpan={5} className="group-header" style={{ backgroundColor: '#fbc02d', color: '#333' }}>Material</td>
-                  </tr>
-                  <tr>
-                    <td className="row-header">RWY L &lt; 400M</td>
-                    <td colSpan={3}></td>
-                    <td className={`clickable center bold ${isSelected('rwy_l') ? 'selected-cell' : ''}`} onClick={() => toggleCheckbox('rwy_l')}>
-                      {isSelected('rwy_l') ? '✓ 4' : '4'}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="row-header">RWY W &lt; 15M</td>
-                    <td colSpan={3}></td>
-                    <td className={`clickable center bold ${isSelected('rwy_w') ? 'selected-cell' : ''}`} onClick={() => toggleCheckbox('rwy_w')}>
-                      {isSelected('rwy_w') ? '✓ 4' : '4'}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="row-header">FOD</td>
-                    <td colSpan={3}></td>
-                    <td className={`clickable center bold ${isSelected('fod') ? 'selected-cell' : ''}`} onClick={() => toggleCheckbox('fod')}>
-                      {isSelected('fod') ? '✓ 4' : '4'}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="row-header">BKP SYS</td>
-                    <td colSpan={2}></td>
-                    <td className="center font-small">PWR, GCS , HSET</td>
-                    <td className={`clickable center bold ${isSelected('bkp_sys') ? 'selected-cell' : ''}`} onClick={() => toggleCheckbox('bkp_sys')}>
-                      {isSelected('bkp_sys') ? '✓ 38' : '38'}
-                    </td>
-                  </tr>
-
-                  {/* Environmental Section */}
-                  <tr>
-                    <td colSpan={5} className="group-header" style={{ backgroundColor: '#388e3c' }}>Environmental</td>
-                  </tr>
-                  <tr>
-                    <td className="row-header">Xwind</td>
-                    <td className={`clickable ${isSelected('xwind', 'xw_5') ? 'selected-cell' : ''}`} onClick={() => selectRadio('xwind', 'xw_5')}>
-                      {isSelected('xwind', 'xw_5') && '✓ '}≥ 5kts
-                    </td>
-                    <td className={`clickable center bold ${isSelected('xwind', 'xw_5') ? 'selected-cell' : ''}`} onClick={() => selectRadio('xwind', 'xw_5')}>3</td>
-                    <td className={`clickable ${isSelected('xwind', 'xw_7') ? 'selected-cell' : ''}`} onClick={() => selectRadio('xwind', 'xw_7')}>
-                      {isSelected('xwind', 'xw_7') && '✓ '}≥ 7kts
-                    </td>
-                    <td className={`clickable center bold ${isSelected('xwind', 'xw_7') ? 'selected-cell' : ''}`} onClick={() => selectRadio('xwind', 'xw_7')}>6</td>
-                  </tr>
-                  <tr>
-                    <td className="row-header">IAT T/O</td>
-                    <td className={`clickable ${isSelected('iat_to', 'temp_lo') ? 'selected-cell' : ''}`} onClick={() => selectRadio('iat_to', 'temp_lo')}>
-                      {isSelected('iat_to', 'temp_lo') && '✓ '}≤ 10º
-                    </td>
-                    <td className={`clickable center bold ${isSelected('iat_to', 'temp_lo') ? 'selected-cell' : ''}`} onClick={() => selectRadio('iat_to', 'temp_lo')}>3</td>
-                    <td className={`clickable ${isSelected('iat_to', 'temp_hi') ? 'selected-cell' : ''}`} onClick={() => selectRadio('iat_to', 'temp_hi')}>
-                      {isSelected('iat_to', 'temp_hi') && '✓ '}≥ 35º
-                    </td>
-                    <td className={`clickable center bold ${isSelected('iat_to', 'temp_hi') ? 'selected-cell' : ''}`} onClick={() => selectRadio('iat_to', 'temp_hi')}>3</td>
-                  </tr>
-                  <tr>
-                    <td className="row-header">ITS</td>
-                    <td className={`clickable ${isSelected('its', 'c') ? 'selected-cell' : ''}`} style={{ pointerEvents: 'none' }}>
-                      {isSelected('its', 'c') && '✓ '}C
-                    </td>
-                    <td className={`clickable center bold ${isSelected('its', 'c') ? 'selected-cell' : ''}`} style={{ pointerEvents: 'none' }}>6</td>
-                    <td className={`clickable ${isSelected('its', 'd') ? 'selected-cell' : ''}`} style={{ pointerEvents: 'none' }}>
-                      {isSelected('its', 'd') && '✓ '}D
-                    </td>
-                    <td className={`clickable center bold ${isSelected('its', 'd') ? 'selected-cell' : ''}`} style={{ pointerEvents: 'none' }}>9</td>
-                  </tr>
-                  <tr>
-                    <td className="row-header">Rain Prob</td>
-                    <td className={`clickable ${isSelected('rain_prob', 'rain_2') ? 'selected-cell' : ''}`} onClick={() => selectRadio('rain_prob', 'rain_2')}>
-                      {isSelected('rain_prob', 'rain_2') && '✓ '}≥ 0.2 mm
-                    </td>
-                    <td className={`clickable center bold ${isSelected('rain_prob', 'rain_2') ? 'selected-cell' : ''}`} onClick={() => selectRadio('rain_prob', 'rain_2')}>3</td>
-                    <td className={`clickable ${isSelected('rain_prob', 'rain_5') ? 'selected-cell' : ''}`} onClick={() => selectRadio('rain_prob', 'rain_5')}>
-                      {isSelected('rain_prob', 'rain_5') && '✓ '}≥ 0.5 mm
-                    </td>
-                    <td className={`clickable center bold ${isSelected('rain_prob', 'rain_5') ? 'selected-cell' : ''}`} onClick={() => selectRadio('rain_prob', 'rain_5')}>6</td>
-                  </tr>
-                  <tr>
-                    <td className="row-header">RWY</td>
-                    <td colSpan={2}></td>
-                    <td className="center font-small">WET</td>
-                    <td className={`clickable center bold ${isSelected('rwy_wet') ? 'selected-cell' : ''}`} onClick={() => toggleCheckbox('rwy_wet')}>
-                      {isSelected('rwy_wet') ? '✓ 3' : '3'}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td rowSpan={2} className="row-header align-middle">Enroute</td>
-                    <td colSpan={2}></td>
-                    <td className="center font-small">Temp ≤ 10º</td>
-                    <td className={`clickable center bold ${isSelected('enroute_temp') ? 'selected-cell' : ''}`} onClick={() => toggleCheckbox('enroute_temp')}>
-                      {isSelected('enroute_temp') ? '✓ 2' : '2'}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td colSpan={2}></td>
-                    <td className="center font-small">Wind ≥ 25</td>
-                    <td className={`clickable center bold ${isSelected('enroute_wind') ? 'selected-cell' : ''}`} onClick={() => toggleCheckbox('enroute_wind')}>
-                      {isSelected('enroute_wind') ? '✓ 2' : '2'}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="row-header">Over Populated</td>
-                    <td className={`clickable ${isSelected('over_populated', 'low_density') ? 'selected-cell' : ''}`} onClick={() => selectRadio('over_populated', 'low_density')}>
-                      {isSelected('over_populated', 'low_density') && '✓ '}{'<300H/km2'}
-                    </td>
-                    <td className={`clickable center bold ${isSelected('over_populated', 'low_density') ? 'selected-cell' : ''}`} onClick={() => selectRadio('over_populated', 'low_density')}>2</td>
-                    <td className={`clickable ${isSelected('over_populated', 'high_density') ? 'selected-cell' : ''}`} onClick={() => selectRadio('over_populated', 'high_density')}>
-                      {isSelected('over_populated', 'high_density') && '✓ '}{'>= 300H/km2'}
-                    </td>
-                    <td className={`clickable center bold ${isSelected('over_populated', 'high_density') ? 'selected-cell' : ''}`} onClick={() => selectRadio('over_populated', 'high_density')}>5</td>
                   </tr>
                 </tbody>
               </table>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '2px solid black', paddingTop: '8px', marginTop: '10px', fontWeight: 'bold' }}>
-                <span>TOTAL:</span>
-                <span>{ormScore}</span>
+              {/* SPECIAL FACTORS TABLE (OP261001) */}
+              <table className="orm-grid-styled-table" style={{ fontSize: '0.72em', marginTop: '8px' }}>
+                <thead>
+                  <tr>
+                    <th style={{ backgroundColor: '#eceff1', color: '#000', textAlign: 'center' }}>Special Factors</th>
+                    <th style={{ backgroundColor: '#eceff1', color: '#000', textAlign: 'center', width: '68px' }}>COA</th>
+                    <th style={{ backgroundColor: '#eceff1', color: '#000', textAlign: 'center', width: '68px' }}>DOA</th>
+                    <th style={{ backgroundColor: '#eceff1', color: '#000', textAlign: 'center', width: '74px' }}>TGEN CA</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {specialFactorsConfig.map(sf => {
+                    const sel = specialFactors[sf.id];
+                    return (
+                      <tr key={sf.id}>
+                        <td style={{ padding: '3px 5px' }}>{sf.label}</td>
+                        <td
+                          className={`center bold ${sf.coa ? 'clickable' : ''} ${sel === 'coa' ? 'selected-cell' : ''}`}
+                          style={{ backgroundColor: !sf.coa ? '#cfd8dc' : undefined }}
+                          onClick={() => sf.coa && selectSpecialFactor(sf.id, 'coa')}
+                        >
+                          {sf.coa ? (sel === 'coa' ? `✓ ${sf.coa}` : sf.coa) : ''}
+                        </td>
+                        <td
+                          className={`center bold ${sf.doa ? 'clickable' : ''} ${sel === 'doa' ? 'selected-cell' : ''}`}
+                          style={{ backgroundColor: !sf.doa ? '#cfd8dc' : undefined }}
+                          onClick={() => sf.doa && selectSpecialFactor(sf.id, 'doa')}
+                        >
+                          {sf.doa ? (sel === 'doa' ? `✓ ${sf.doa}` : sf.doa) : ''}
+                        </td>
+                        <td
+                          className={`center bold ${sf.tgen ? 'clickable' : ''} ${sel === 'tgen' ? 'selected-cell' : ''}`}
+                          style={{ backgroundColor: !sf.tgen ? '#cfd8dc' : undefined }}
+                          onClick={() => sf.tgen && selectSpecialFactor(sf.id, 'tgen')}
+                        >
+                          {sf.tgen ? (sel === 'tgen' ? `✓ ${sf.tgen}` : sf.tgen) : ''}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px', fontSize: '0.8em' }}>
+                <span style={{ color: '#d32f2f', fontWeight: 'bold' }}>Mission Folder - {general.folderNum || 'OP261001'}</span>
+                <div style={{ borderBottom: '1px solid black', minWidth: '220px', textAlign: 'center' }}>
+                  Responsible Entity Signature: <input type="text" placeholder="Assinatura" style={{ border: 'none', width: '110px', padding: 0, textAlign: 'center' }} value={general.ormSignature || ''} onChange={e => setGeneral({...general, ormSignature: e.target.value})} />
+                </div>
               </div>
             </div>
 
-            {/* ITS CALCULATOR & LEGEND */}
-            <div style={{ flex: '0.8', display: 'flex', flexDirection: 'column', gap: '15px' }}>
-              <div className="its-calculator-box" style={{ border: '1px solid var(--border-color)', padding: '12px', borderRadius: '4px', backgroundColor: 'var(--card-bg)' }}>
-                <h4 style={{ margin: '0 0 10px 0', borderBottom: '1px solid var(--border-color)', paddingBottom: '3px' }}>ITS Calculator (Stress Térmico)</h4>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '10px', fontSize: '0.85em' }}>
+            {/* RIGHT COLUMN: CALCULATORS & APPROVAL AUTHORITY */}
+            <div style={{ flex: '0.75', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <div className="its-calculator-box" style={{ border: '1px solid var(--border-color)', padding: '10px', borderRadius: '4px', backgroundColor: 'var(--card-bg)' }}>
+                <h4 style={{ margin: '0 0 8px 0', borderBottom: '1px solid var(--border-color)', paddingBottom: '3px', fontSize: '0.9em' }}>ITS Calculator (Stress Térmico)</h4>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', fontSize: '0.82em' }}>
                   <div>
-                    <label style={{ display: 'block', marginBottom: '3px' }}>Temperatura (ºC):</label>
+                    <label style={{ display: 'block', marginBottom: '2px' }}>Temp (ºC):</label>
                     <input 
                       type="number" 
                       value={itsInput.temp} 
                       onChange={e => setItsInput({ ...itsInput, temp: e.target.value })} 
-                      style={{ width: '100%', padding: '5px' }} 
+                      style={{ width: '100%', padding: '4px' }} 
                     />
                   </div>
                   <div>
-                    <label style={{ display: 'block', marginBottom: '3px' }}>Humidade Relativa (%):</label>
+                    <label style={{ display: 'block', marginBottom: '2px' }}>Humid (%):</label>
                     <input 
                       type="number" 
                       value={itsInput.humidity} 
                       onChange={e => setItsInput({ ...itsInput, humidity: e.target.value })} 
-                      style={{ width: '100%', padding: '5px' }} 
+                      style={{ width: '100%', padding: '4px' }} 
                     />
                   </div>
-                  {itsResult.value !== null && (
-                    <div style={{ marginTop: '10px', padding: '8px', borderRadius: '4px', backgroundColor: itsResult.zone === 'NORMAL' ? '#e8f5e9' : itsResult.zone === 'CAUTION' ? '#fffde7' : '#ffebee', border: '1px solid #ccc', textAlign: 'center' }}>
-                      <div style={{ fontWeight: 'bold' }}>Valor ITS: {itsResult.value}</div>
-                      <div style={{ fontSize: '0.8em', fontWeight: 'bold', color: itsResult.zone === 'NORMAL' ? 'green' : itsResult.zone === 'CAUTION' ? 'orange' : 'red' }}>
-                        ZONA: {itsResult.zone}
-                      </div>
-                      <span style={{ fontSize: '0.7em', opacity: 0.8 }}>(O risco ORM correspondente foi marcado na tabela)</span>
-                    </div>
-                  )}
                 </div>
+                {itsResult.value !== null && (
+                  <div style={{ marginTop: '6px', padding: '6px', borderRadius: '4px', backgroundColor: itsResult.zone === 'NORMAL' ? '#e8f5e9' : itsResult.zone === 'CAUTION' ? '#fffde7' : '#ffebee', border: '1px solid #ccc', textAlign: 'center', fontSize: '0.82em' }}>
+                    <div style={{ fontWeight: 'bold' }}>ITS: {itsResult.value} — {itsResult.zone}</div>
+                    <span style={{ fontSize: '0.8em', opacity: 0.85 }}>(Marcado na matriz ORM)</span>
+                  </div>
+                )}
               </div>
 
               {/* ITS REFERENCE RANGES */}
-              <div style={{ border: '1px solid var(--border-color)', padding: '8px', borderRadius: '4px', backgroundColor: 'var(--card-bg)', fontSize: '0.75em' }}>
-                <h4 style={{ margin: '0 0 5px 0' }}>ITS Zones</h4>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', padding: '2px', backgroundColor: '#e8f5e9', color: 'green', fontWeight: 'bold' }}>
+              <div style={{ border: '1px solid var(--border-color)', padding: '8px', borderRadius: '4px', backgroundColor: 'var(--card-bg)', fontSize: '0.73em' }}>
+                <h4 style={{ margin: '0 0 4px 0' }}>ITS Zones (OP261001)</h4>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', padding: '2px 4px', backgroundColor: '#e8f5e9', color: 'green', fontWeight: 'bold' }}>
                     <span>NORMAL (ITS &lt; 92)</span>
                     <span>Score 0</span>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', padding: '2px', backgroundColor: '#fffde7', color: 'orange', fontWeight: 'bold' }}>
-                    <span>CAUTION (ITS 92-100)</span>
-                    <span>Score 6 (C)</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', padding: '2px 4px', backgroundColor: '#fffde7', color: '#e65100', fontWeight: 'bold' }}>
+                    <span>CAUTION (92-100)</span>
+                    <span>Low: 3 (C)</span>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', padding: '2px', backgroundColor: '#ffebee', color: 'red', fontWeight: 'bold' }}>
-                    <span>DANGER (ITS &gt; 100)</span>
-                    <span>Score 9 (D)</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', padding: '2px 4px', backgroundColor: '#ffebee', color: 'red', fontWeight: 'bold' }}>
+                    <span>DANGER (&gt; 100)</span>
+                    <span>High: 5 (D)</span>
                   </div>
                 </div>
               </div>
 
               {/* CROSSWIND CALCULATOR */}
-              <div className="xwind-calculator-box" style={{ border: '1px solid var(--border-color)', padding: '12px', borderRadius: '4px', backgroundColor: 'var(--card-bg)' }}>
-                <h4 style={{ margin: '0 0 10px 0', borderBottom: '1px solid var(--border-color)', paddingBottom: '3px' }}>Calculador de Crosswind</h4>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontSize: '0.85em' }}>
+              <div className="xwind-calculator-box" style={{ border: '1px solid var(--border-color)', padding: '10px', borderRadius: '4px', backgroundColor: 'var(--card-bg)' }}>
+                <h4 style={{ margin: '0 0 8px 0', borderBottom: '1px solid var(--border-color)', paddingBottom: '3px', fontSize: '0.9em' }}>Calculador de Crosswind</h4>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', fontSize: '0.8em' }}>
                   <div>
-                    <label style={{ display: 'block', marginBottom: '3px' }}>Direção Pista:</label>
+                    <label style={{ display: 'block', marginBottom: '2px' }}>Pista:</label>
                     <input 
                       type="text" 
-                      placeholder="Ex: 09 ou 090"
+                      placeholder="Ex: 35"
                       value={xwindInput.rwy} 
                       onChange={e => setXwindInput({ ...xwindInput, rwy: e.target.value })} 
-                      style={{ width: '100%', padding: '5px' }} 
+                      style={{ width: '100%', padding: '4px' }} 
                     />
                   </div>
                   <div>
-                    <label style={{ display: 'block', marginBottom: '3px' }}>Direção Vento (º):</label>
+                    <label style={{ display: 'block', marginBottom: '2px' }}>Dir Vento (º):</label>
                     <input 
                       type="number" 
                       placeholder="0-360"
                       value={xwindInput.windDir} 
                       onChange={e => setXwindInput({ ...xwindInput, windDir: e.target.value })} 
-                      style={{ width: '100%', padding: '5px' }} 
+                      style={{ width: '100%', padding: '4px' }} 
                     />
                   </div>
                   <div>
-                    <label style={{ display: 'block', marginBottom: '3px' }}>Vento Médio (kt):</label>
+                    <label style={{ display: 'block', marginBottom: '2px' }}>Vento (kt):</label>
                     <input 
                       type="number" 
                       placeholder="Ex: 10"
                       value={xwindInput.windSpeed} 
                       onChange={e => setXwindInput({ ...xwindInput, windSpeed: e.target.value })} 
-                      style={{ width: '100%', padding: '5px' }} 
+                      style={{ width: '100%', padding: '4px' }} 
                     />
                   </div>
                   <div>
-                    <label style={{ display: 'block', marginBottom: '3px' }}>Rajada (kt):</label>
+                    <label style={{ display: 'block', marginBottom: '2px' }}>Rajada (kt):</label>
                     <input 
                       type="number" 
                       placeholder="Ex: 15"
                       value={xwindInput.gust} 
                       onChange={e => setXwindInput({ ...xwindInput, gust: e.target.value })} 
-                      style={{ width: '100%', padding: '5px' }} 
+                      style={{ width: '100%', padding: '4px' }} 
                     />
                   </div>
                 </div>
-                <div style={{ marginTop: '8px', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85em' }}>
+                <div style={{ marginTop: '6px', display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.78em' }}>
                   <input 
                     type="checkbox" 
                     id="halfGustCheckbox"
                     checked={xwindInput.halfGust} 
                     onChange={e => setXwindInput({ ...xwindInput, halfGust: e.target.checked })} 
                   />
-                  <label htmlFor="halfGustCheckbox" style={{ cursor: 'pointer', userSelect: 'none' }}>Só contabilizar 50% da rajada</label>
+                  <label htmlFor="halfGustCheckbox" style={{ cursor: 'pointer', userSelect: 'none' }}>Só 50% da rajada</label>
                 </div>
                 {xwindResult !== null && (
-                  <div style={{ marginTop: '10px', padding: '8px', borderRadius: '4px', backgroundColor: xwindResult < 5 ? '#e8f5e9' : xwindResult < 7 ? '#fffde7' : '#ffebee', border: '1px solid #ccc', textAlign: 'center' }}>
-                    <div style={{ fontWeight: 'bold' }}>Vento Cruzado: {xwindResult} kt</div>
-                    <div style={{ fontSize: '0.8em', fontWeight: 'bold', color: xwindResult < 5 ? 'green' : xwindResult < 7 ? 'orange' : 'red' }}>
-                      ORM: {xwindResult < 5 ? 'NORMAL' : xwindResult < 7 ? '≥ 5kts (Score 3)' : '≥ 7kts (Score 6)'}
+                  <div style={{ marginTop: '6px', padding: '6px', borderRadius: '4px', backgroundColor: xwindResult < 5 ? '#e8f5e9' : xwindResult < 7 ? '#fffde7' : xwindResult < 9 ? '#fff3e0' : '#ffebee', border: '1px solid #ccc', textAlign: 'center', fontSize: '0.8em' }}>
+                    <div style={{ fontWeight: 'bold' }}>Crosswind: {xwindResult} kt</div>
+                    <div style={{ fontWeight: 'bold', color: xwindResult < 5 ? 'green' : xwindResult < 9 ? '#e65100' : 'red' }}>
+                      ORM: {xwindResult < 5 ? 'NORMAL' : xwindResult < 7 ? '≥ 5kt (Low 3)' : xwindResult < 9 ? '≥ 7kt (Med 4)' : xwindResult < 10 ? '≥ 9kt (High 5)' : '≥ 10kt (EXTREME)'}
                     </div>
-                    <span style={{ fontSize: '0.7em', opacity: 0.8 }}>(O risco ORM correspondente foi marcado na tabela)</span>
                   </div>
                 )}
               </div>
 
-              {/* APPROVAL LEVEL LEGEND */}
-              <div style={{ border: '1px solid var(--border-color)', padding: '12px', borderRadius: '4px', backgroundColor: 'var(--card-bg)', fontSize: '0.85em' }}>
-                <h4 style={{ margin: '0 0 8px 0', borderBottom: '1px solid var(--border-color)' }}>Nível de Aprovação Requerido</h4>
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85em' }}>
+              {/* APPROVAL AUTHORITY TABLE (OP261001) */}
+              <div style={{ border: '1px solid var(--border-color)', padding: '8px', borderRadius: '4px', backgroundColor: 'var(--card-bg)', fontSize: '0.76em' }}>
+                <h4 style={{ margin: '0 0 6px 0', borderBottom: '1px solid var(--border-color)' }}>Approval Authority</h4>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9em' }}>
+                  <thead>
+                    <tr style={{ backgroundColor: '#cfd8dc', color: '#000' }}>
+                      <th style={{ padding: '4px', textAlign: 'center', backgroundColor: '#cfd8dc', color: '#000' }}>Level</th>
+                      <th style={{ padding: '4px', textAlign: 'center', backgroundColor: '#cfd8dc', color: '#000' }}>Approval Authority</th>
+                    </tr>
+                  </thead>
                   <tbody>
-                    <tr style={{ backgroundColor: '#e8f5e9', color: '#2e7d32', fontWeight: 'bold' }}>
-                      <td style={{ padding: '6px' }}>&lt; 40</td>
-                      <td style={{ padding: '6px' }}>MC (Mission Commander)</td>
+                    <tr style={{ backgroundColor: approval.rank === 0 ? '#c8e6c9' : '#e8f5e9', color: '#2e7d32', fontWeight: approval.rank === 0 ? 'bold' : 'normal' }}>
+                      <td style={{ padding: '4px', textAlign: 'center' }}>0-39</td>
+                      <td style={{ padding: '4px' }}>PIC/FL/SOF</td>
                     </tr>
-                    <tr style={{ backgroundColor: '#fffde7', color: '#f57f17', fontWeight: 'bold' }}>
-                      <td style={{ padding: '6px' }}>40 - 49</td>
-                      <td style={{ padding: '6px' }}>991 Cmdt (Esquadra)</td>
+                    <tr style={{ backgroundColor: approval.rank === 1 ? '#fff59d' : '#fffde7', color: '#f57f17', fontWeight: approval.rank === 1 ? 'bold' : 'normal' }}>
+                      <td style={{ padding: '4px', textAlign: 'center' }}>40-50</td>
+                      <td style={{ padding: '4px' }}>Sqn Commander</td>
                     </tr>
-                    <tr style={{ backgroundColor: '#fbe9e7', color: '#d84315', fontWeight: 'bold' }}>
-                      <td style={{ padding: '6px' }}>50 - 59</td>
-                      <td style={{ padding: '6px' }}>Cmdt GO (Grupo Oper.)</td>
+                    <tr style={{ backgroundColor: approval.rank === 2 ? '#ffe0b2' : '#fff3e0', color: '#e65100', fontWeight: approval.rank === 2 ? 'bold' : 'normal' }}>
+                      <td style={{ padding: '4px', textAlign: 'center' }}>51-60</td>
+                      <td style={{ padding: '4px' }}>OG Commander</td>
                     </tr>
-                    <tr style={{ backgroundColor: '#ffebee', color: '#c62828', fontWeight: 'bold' }}>
-                      <td style={{ padding: '6px' }}>&ge; 60</td>
-                      <td style={{ padding: '6px' }}>Gen CA (C. Aéreo)</td>
+                    <tr style={{ backgroundColor: approval.rank === 3 ? '#ffccbc' : '#fbe9e7', color: '#d84315', fontWeight: approval.rank === 3 ? 'bold' : 'normal' }}>
+                      <td style={{ padding: '4px', textAlign: 'center' }}>61-70</td>
+                      <td style={{ padding: '4px' }}>AOC Chief (cCOA)</td>
+                    </tr>
+                    <tr style={{ backgroundColor: approval.rank === 4 ? '#ffcdd2' : '#ffebee', color: '#c62828', fontWeight: approval.rank === 4 ? 'bold' : 'normal' }}>
+                      <td style={{ padding: '4px', textAlign: 'center' }}>71-85</td>
+                      <td style={{ padding: '4px' }}>AOC Director (DOA)</td>
+                    </tr>
+                    <tr style={{ backgroundColor: approval.rank === 5 ? '#ef9a9a' : '#ffebee', color: '#b71c1c', fontWeight: approval.rank === 5 ? 'bold' : 'normal' }}>
+                      <td style={{ padding: '4px', textAlign: 'center' }}>86-100 / Extreme</td>
+                      <td style={{ padding: '4px' }}>Air Commander</td>
                     </tr>
                   </tbody>
                 </table>
+                <div style={{ marginTop: '8px', padding: '6px', borderRadius: '4px', textAlign: 'center', backgroundColor: approval.bg, color: approval.color, fontWeight: 'bold', border: `1px solid ${approval.color}` }}>
+                  ATIVO: {approval.level} ({ormScore}{hasExtreme ? ' + EXT' : ''})
+                </div>
               </div>
             </div>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 'auto', borderTop: '1px solid #ccc', paddingTop: '10px', position: 'absolute', bottom: '10mm', left: '10mm', right: '10mm' }}>
-            <div></div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 'auto', borderTop: '1px solid #ccc', paddingTop: '8px', position: 'absolute', bottom: '8mm', left: '10mm', right: '10mm' }}>
+            <div style={{ fontSize: '0.7em', opacity: 0.7 }}>OP261001 – 12 de outubro de 2026 | OGS42N – Mission Folder</div>
             <div style={{ fontSize: '0.7em', opacity: 0.7 }}>MP 9/42</div>
           </div>
         </div>
