@@ -1490,7 +1490,7 @@ function App() {
   }
 
   return (
-    <div className="app-wrapper">
+    <div className="app-wrapper" data-author="Fabio Santos">
       {/* HEADER SUPERIOR */}
       <header style={{ 
         backgroundColor: 'var(--header-bg)', color: 'white', padding: '10px 20px', 

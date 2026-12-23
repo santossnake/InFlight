@@ -395,7 +395,9 @@ export default function MissionFolder({
             jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
             pagebreak:    { mode: 'css' }
           };
-          html2pdf().from(element).set(opt).save().then(() => {
+          html2pdf().from(element).set(opt).toPdf().get('pdf').then((pdf: any) => {
+            pdf.setProperties({ title: 'Esq991 Mission Folder', author: 'Fabio Santos' });
+          }).save().then(() => {
             setIsGeneratingPdf(false);
           }).catch(() => {
             setIsGeneratingPdf(false);
